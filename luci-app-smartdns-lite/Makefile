@@ -18,7 +18,7 @@ LUCI_DEPENDS:=+smartdns \
 	+PACKAGE_$(PKG_NAME)_INCLUDE_WebUI:smartdns-ui
 
 # luci.mk copies root/ verbatim, so force the init script to be executable.
-PKG_FILE_MODES:=/etc/init.d/smartdns-lite:root:root:0755
+FILE_MODES:=/etc/init.d/smartdns-lite:root:root:0755
 
 include $(INCLUDE_DIR)/package.mk
 

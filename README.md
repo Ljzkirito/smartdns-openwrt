@@ -9,7 +9,7 @@
 | --- | --- | --- |
 | `smartdns-core` | 主程序 `/usr/sbin/smartdns`（仅二进制） | `libc`、`libpthread`、`zlib`；系统 OpenSSL < 3.3 时加 `smartdns-openssl3`，≥ 3.3 时加 `libopenssl` |
 | `smartdns-conf` | 完整版 init 脚本 `/etc/init.d/smartdns`、`/etc/config/smartdns`、`/etc/smartdns/` 默认配置与示例 | `smartdns-core` |
-| `smartdns-lite-conf` | 精简版所需的 init 脚本（`/etc/init.d/smartdns`、`/etc/init.d/smartdns-lite`）、最小化 `/etc/config/smartdns`、`/etc/config/smartdns-lite` 与 `/etc/smartdns/` 基础文件 | `smartdns-core` |
+| `smartdns-lite-conf` | 精简版独立 init 脚本 `/etc/init.d/smartdns-lite`、`/etc/config/smartdns-lite`、`/etc/smartdns/custom.conf` 与 `domain-set`/`ip-set` 目录 | `smartdns-core` |
 | `smartdns-openssl3` | OpenSSL 3 运行库：`/usr/lib/smartdns/libssl.so.3`、`libcrypto.so.3`（隐藏包，系统 OpenSSL < 3.3 时安装） | `libc` |
 | `smartdns-ui` | Web 面板：`/usr/lib/smartdns_ui.so` 与 `/usr/share/smartdns/wwwroot` | `smartdns-core` |
 | `luci-app-smartdns` | 完整版 LuCI 页面（JS、中文翻译、菜单、ACL） | `smartdns-core`、`smartdns-conf`，可选 `smartdns-ui` |
@@ -17,8 +17,8 @@
 
 `smartdns-core` 只包含二进制；init 脚本与配置文件由 `smartdns-conf`（完整版）或 `smartdns-lite-conf`（精简版）提供，两个 LuCI 页面只包含页面资源（JS、翻译、菜单、ACL）。
 
-完整版与精简版共用同一个核心与面板，但 **同一时刻只能安装其中一个 LuCI 应用**：两个配置包都提供 `/etc/init.d/smartdns` 与 `/etc/config/smartdns`，且会重复接管 dnsmasq。不支持同时安装，也不处理两者共存时的冲突。
-`smartdns-lite-conf` 自带最小化的 `/etc/config/smartdns`（不包含默认上游服务器列表），精简版页面生成的上游列表就是唯一来源。
+完整版与精简版共用同一个核心与面板，但 **同一时刻只能安装其中一个 LuCI 应用**：两者都会占用 53 端口 / 接管 dnsmasq，并共用 `/etc/smartdns/custom.conf`，同时启用会互相干扰。不支持同时安装，也不处理两者共存时的冲突。
+`smartdns-lite-conf` 不提供 `/etc/init.d/smartdns` 与 `/etc/config/smartdns`：精简版由自己的 init 直接启动独立的 `smartdns-lite` 实例，不依赖 `smartdns-conf`。
 
 安装 `luci-app-smartdns` 时，`Include WebUI` 选项（`PACKAGE_luci-app-smartdns_INCLUDE_WebUI`，**默认关闭**）决定是否一并安装面板。
 默认只安装 DNS 服务端；需要面板时，在 menuconfig 中勾选该子选项，或在 `.config` 中写入 `CONFIG_PACKAGE_luci-app-smartdns_INCLUDE_WebUI=y`（等价于直接选中 `CONFIG_PACKAGE_smartdns-ui=y`）。
@@ -68,7 +68,7 @@
 
 `luci-app-smartdns-lite` 是面向“只做国内分流 / 分流域名”场景的精简配置页面，核心与配置由 `smartdns-core` + `smartdns-lite-conf` 提供，本包只包含页面资源。
 
-它把页面中的设置生成为 `/var/etc/smartdns/smartdns-lite.conf`，通过 UCI 登记到 `smartdns.@smartdns[0].conf_files`，并按所选模式调整 `enabled`、`port`、`auto_set_dnsmasq`，最后重载 `/etc/init.d/smartdns`。三种模式的行为：
+精简版**不依赖** `/etc/init.d/smartdns`：它的 init 脚本把页面设置生成为完整的 `/var/etc/smartdns/smartdns-lite.conf`，以 procd 服务 `smartdns-lite` 启动独立的 smartdns 实例，不写入 `smartdns` 的 UCI 配置，也不调用完整版的 init。三种模式的行为：
 
 | 模式 | 监听端口 | 对 dnsmasq 的处理 |
 | --- | --- | --- |
@@ -78,13 +78,12 @@
 
 使用要点：
 
-- 必须先安装 `smartdns-core` 与 `smartdns-lite-conf`（本包依赖已声明）；页面状态栏展示的是 `smartdns` 服务的运行状态。
+- 必须先安装 `smartdns-core` 与 `smartdns-lite-conf`（本包依赖已声明）；页面状态栏展示的是 `smartdns-lite` 服务的运行状态。
 - `Main DNS Server` 模式依赖 `network.lan.ipaddr`；取不到 LAN 地址时不会接管 dnsmasq，smartdns 会因 53 端口被占用而启动失败，此时请改用其余两种模式或手动释放 53 端口。
-- 关闭本页面中的 `enabled` 后，会撤销自身生成的配置片段、恢复 dnsmasq 并重载服务。
+- 关闭本页面中的 `enabled` 后，会删除生成的配置、恢复 dnsmasq 并停止实例；执行 `/etc/init.d/smartdns-lite stop` 同样会恢复 dnsmasq 并清理 TPROXY 规则。
 - 基础设置页提供测速模式、响应模式、双栈 IP 优选、域名预加载、缓存过期服务、缓存大小、持久化缓存、缓存文件、解析本地主机名、mDNS 查询、强制 AAAA/HTTPS SOA、域名 TTL（含最小/最大值）等解析与缓存选项，语义与默认值均与完整版一致。
-- 安装 `smartdns-ui` 后，基础设置页会显示 WebUI 选项（启用、端口、数据库目录、日志保存天数）；启用后 `plugin smartdns_ui.so`、`data-dir` 等指令写入本页面的配置片段，运行状态右侧同时出现“打开 WebUI”按钮。默认数据目录为 `/var/lib/smartdns-lite`，避免与完整版的数据库互相影响。
-- 精简版使用 `/etc/smartdns/custom.conf`（自定义配置页），缓存文件也默认位于 `/etc/smartdns/`；目录与完整版相同，但两者互斥安装，不会互相覆盖。同一时刻只应启用其中一个页面，否则会重复接管 dnsmasq 或争抢端口。
-- `/etc/init.d/smartdns-lite stop` 只停止服务，不会撤销已登记的 `conf_files`；如需完全停用，请关闭 `enabled` 并保存。
+- 安装 `smartdns-ui` 后，基础设置页会显示 WebUI 选项（启用、端口、数据库目录、日志保存天数）；启用后 `plugin smartdns_ui.so`、`data-dir` 等指令写入本页面生成的配置文件，运行状态右侧同时出现“打开 WebUI”按钮。默认数据目录为 `/var/lib/smartdns-lite`，避免与完整版的数据库互相影响。
+- 精简版使用 `/etc/smartdns/custom.conf`（自定义配置页，由 `smartdns-lite-conf` 提供），缓存文件也默认位于 `/etc/smartdns/`；目录与完整版相同，但两者互斥安装，不会互相覆盖。同一时刻只应启用其中一个页面，否则会重复接管 dnsmasq 或争抢端口。
 
 ## 兼容性（OpenWrt 21.02）
 
@@ -99,8 +98,8 @@
 通过 `opkg` 安装 `.ipk` 时（本仓库不再提供 postinst/prerm），需要手动启用：
 
 ```sh
-/etc/init.d/smartdns enable
-/etc/init.d/smartdns-lite enable   # 使用精简版页面时
+/etc/init.d/smartdns enable         # 完整版
+/etc/init.d/smartdns-lite enable   # 精简版（不依赖 smartdns 的 init）
 ```
 
 升级时按安装的版本选择：

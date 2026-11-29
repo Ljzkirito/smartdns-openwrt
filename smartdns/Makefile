@@ -93,20 +93,18 @@ define Package/smartdns-lite-conf
   CATEGORY:=Network
   SUBMENU:=IP Addresses and Names
   URL:=https://www.github.com/pymumu/smartdns/
-  TITLE:=smartdns-lite minimal configuration
+  TITLE:=smartdns-lite configuration
   DEPENDS:=+smartdns-core
 endef
 
 define Package/smartdns-lite-conf/description
-Minimal init scripts, UCI configuration and configuration files required by the
-smartdns-lite LuCI page. It does not install the default smartdns server list.
+Standalone init script, UCI configuration and configuration files required by the
+smartdns-lite LuCI page. smartdns-lite runs its own smartdns instance and does
+not depend on smartdns-conf.
 endef
 
 define Package/smartdns-lite-conf/conffiles
-/etc/config/smartdns
 /etc/config/smartdns-lite
-/etc/smartdns/address.conf
-/etc/smartdns/blacklist-ip.conf
 /etc/smartdns/custom.conf
 endef
 
@@ -157,13 +155,11 @@ endef
 
 define Package/smartdns-lite-conf/install
 	$(INSTALL_DIR) $(1)/etc/init.d
-	$(INSTALL_BIN) $(CURDIR)/files/init.d/smartdns $(1)/etc/init.d/
 	$(INSTALL_BIN) $(CURDIR)/files/init.d/smartdns-lite $(1)/etc/init.d/
 	$(INSTALL_DIR) $(1)/etc/config
-	$(INSTALL_CONF) $(CURDIR)/files/smartdns-lite/smartdns $(1)/etc/config/
 	$(INSTALL_CONF) $(CURDIR)/files/config/smartdns-lite $(1)/etc/config/
 	$(INSTALL_DIR) $(1)/etc/smartdns/{domain-set,ip-set}
-	$(INSTALL_CONF) $(CURDIR)/files/smartdns-lite/*.conf $(1)/etc/smartdns/
+	$(INSTALL_CONF) $(CURDIR)/files/smartdns-lite/custom.conf $(1)/etc/smartdns/
 endef
 
 define Package/smartdns-openssl3/install

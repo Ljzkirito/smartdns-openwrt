@@ -1,19 +1,24 @@
 # smartdns-openwrt
 
-面向 **OpenWrt 21.02** 分支的 smartdns 打包仓库，包含 smartdns 服务端、Web 面板及 LuCI 应用。
-服务端、Web 面板、LuCI 页面拆分为独立软件包，可分别安装、升级；完整版与精简版 LuCI 页面共用同一个 `smartdns` 服务端。
+面向 **OpenWrt 21.02** 分支的 smartdns 打包仓库，包含 smartdns 核心、默认/精简配置、Web 面板及 LuCI 应用。
+核心、配置、Web 面板、LuCI 页面拆分为独立软件包，可分别安装、升级。
 
 ## 包结构
 
 | 软件包 | 内容 | 依赖 |
 | --- | --- | --- |
-| `smartdns` | `/usr/sbin/smartdns`、完整版 init 脚本、`/etc/config/smartdns`、`/etc/smartdns/` 默认配置与示例 | `libc`、`libpthread`、`zlib`；系统 OpenSSL < 3.3 时加 `smartdns-openssl`，≥ 3.3 时加 `libopenssl` |
-| `smartdns-openssl` | OpenSSL 3 运行库：`/usr/lib/smartdns/libssl.so.3`、`libcrypto.so.3`（隐藏包，系统 OpenSSL < 3.3 时安装） | `libc` |
-| `WebUI` | Web 面板：`/usr/lib/smartdns_ui.so` 与 `/usr/share/smartdns/wwwroot` | `smartdns` |
-| `luci-app-smartdns` | 完整版 LuCI 页面（JS、中文翻译、菜单、ACL） | `smartdns`，可选 `WebUI` |
-| `luci-app-smartdns-lite` | 精简版 LuCI 页面（JS、中文翻译、菜单、ACL），以及自身的 `/etc/config/smartdns-lite`、`/etc/init.d/smartdns-lite` | `smartdns` |
+| `smartdns-core` | 主程序 `/usr/sbin/smartdns`（仅二进制） | `libc`、`libpthread`、`zlib`；系统 OpenSSL < 3.3 时加 `smartdns-openssl3`，≥ 3.3 时加 `libopenssl` |
+| `smartdns-conf` | 完整版 init 脚本 `/etc/init.d/smartdns`、`/etc/config/smartdns`、`/etc/smartdns/` 默认配置与示例 | `smartdns-core` |
+| `smartdns-lite-conf` | 精简版所需的 init 脚本（`/etc/init.d/smartdns`、`/etc/init.d/smartdns-lite`）、最小化 `/etc/config/smartdns`、`/etc/config/smartdns-lite` 与 `/etc/smartdns/` 基础文件 | `smartdns-core` |
+| `smartdns-openssl3` | OpenSSL 3 运行库：`/usr/lib/smartdns/libssl.so.3`、`libcrypto.so.3`（隐藏包，系统 OpenSSL < 3.3 时安装） | `libc` |
+| `smartdns-ui` | Web 面板：`/usr/lib/smartdns_ui.so` 与 `/usr/share/smartdns/wwwroot` | `smartdns-core` |
+| `luci-app-smartdns` | 完整版 LuCI 页面（JS、中文翻译、菜单、ACL） | `smartdns-core`、`smartdns-conf`，可选 `smartdns-ui` |
+| `luci-app-smartdns-lite` | 精简版 LuCI 页面（JS、中文翻译、菜单、ACL） | `smartdns-core`、`smartdns-lite-conf`，可选 `smartdns-ui` |
 
-init 脚本、`/etc/config/smartdns`、`/etc/smartdns/` 数据文件由 `smartdns` 统一安装；两个 LuCI 页面只包含页面资源（JS、翻译、菜单、ACL）与各自的 UCI 配置，避免升级时出现文件所有权冲突。
+`smartdns-core` 只包含二进制；init 脚本与配置文件由 `smartdns-conf`（完整版）或 `smartdns-lite-conf`（精简版）提供，两个 LuCI 页面只包含页面资源（JS、翻译、菜单、ACL）。
+
+完整版与精简版共用同一个核心与面板，但 **同一时刻只能安装其中一个 LuCI 应用**：两个配置包都提供 `/etc/init.d/smartdns` 与 `/etc/config/smartdns`，且会重复接管 dnsmasq。不支持同时安装，也不处理两者共存时的冲突。
+`smartdns-lite-conf` 自带最小化的 `/etc/config/smartdns`（不包含默认上游服务器列表），精简版页面生成的上游列表就是唯一来源。
 
 安装 `luci-app-smartdns` 时，`Include WebUI` 选项（`PACKAGE_luci-app-smartdns_INCLUDE_WebUI`，**默认关闭**）决定是否一并安装面板。
 默认只安装 DNS 服务端；需要面板时，在 menuconfig 中勾选该子选项，或在 `.config` 中写入 `CONFIG_PACKAGE_luci-app-smartdns_INCLUDE_WebUI=y`（等价于直接选中 `CONFIG_PACKAGE_smartdns-ui=y`）。
@@ -61,7 +66,7 @@ init 脚本、`/etc/config/smartdns`、`/etc/smartdns/` 数据文件由 `smartdn
 
 ## 关于 luci-app-smartdns-lite
 
-`luci-app-smartdns-lite` 是面向“只做国内分流 / 分流域名”场景的精简配置页面，与 `luci-app-smartdns` 共用同一个 `smartdns` 服务端（本包不包含守护进程）。
+`luci-app-smartdns-lite` 是面向“只做国内分流 / 分流域名”场景的精简配置页面，核心与配置由 `smartdns-core` + `smartdns-lite-conf` 提供，本包只包含页面资源。
 
 它把页面中的设置生成为 `/var/etc/smartdns/smartdns-lite.conf`，通过 UCI 登记到 `smartdns.@smartdns[0].conf_files`，并按所选模式调整 `enabled`、`port`、`auto_set_dnsmasq`，最后重载 `/etc/init.d/smartdns`。三种模式的行为：
 
@@ -73,12 +78,12 @@ init 脚本、`/etc/config/smartdns`、`/etc/smartdns/` 数据文件由 `smartdn
 
 使用要点：
 
-- 必须先安装 `smartdns` 服务端包（本包依赖已声明）；页面状态栏展示的是 `smartdns` 服务的运行状态。
+- 必须先安装 `smartdns-core` 与 `smartdns-lite-conf`（本包依赖已声明）；页面状态栏展示的是 `smartdns` 服务的运行状态。
 - `Main DNS Server` 模式依赖 `network.lan.ipaddr`；取不到 LAN 地址时不会接管 dnsmasq，smartdns 会因 53 端口被占用而启动失败，此时请改用其余两种模式或手动释放 53 端口。
 - 关闭本页面中的 `enabled` 后，会撤销自身生成的配置片段、恢复 dnsmasq 并重载服务。
 - 基础设置页提供测速模式、响应模式、双栈 IP 优选、域名预加载、缓存过期服务、缓存大小、持久化缓存、缓存文件、解析本地主机名、mDNS 查询、强制 AAAA/HTTPS SOA、域名 TTL（含最小/最大值）等解析与缓存选项，语义与默认值均与完整版一致。
 - 安装 `smartdns-ui` 后，基础设置页会显示 WebUI 选项（启用、端口、数据库目录、日志保存天数）；启用后 `plugin smartdns_ui.so`、`data-dir` 等指令写入本页面的配置片段，运行状态右侧同时出现“打开 WebUI”按钮。默认数据目录为 `/var/lib/smartdns-lite`，避免与完整版的数据库互相影响。
-- 两个页面共用 `smartdns` 服务端与 `/etc/smartdns/custom.conf`（自定义配置页），缓存文件也默认位于 `/etc/smartdns/`；同一时刻只应启用其中一个页面，否则会重复接管 dnsmasq 或争抢端口。
+- 精简版使用 `/etc/smartdns/custom.conf`（自定义配置页），缓存文件也默认位于 `/etc/smartdns/`；目录与完整版相同，但两者互斥安装，不会互相覆盖。同一时刻只应启用其中一个页面，否则会重复接管 dnsmasq 或争抢端口。
 - `/etc/init.d/smartdns-lite stop` 只停止服务，不会撤销已登记的 `conf_files`；如需完全停用，请关闭 `enabled` 并保存。
 
 ## 兼容性（OpenWrt 21.02）
@@ -86,7 +91,7 @@ init 脚本、`/etc/config/smartdns`、`/etc/smartdns/` 数据文件由 `smartdn
 - **LuCI 接口**：已对照 `openwrt/luci` 的 `openwrt-21.02` 分支逐项确认，页面使用的 `poll`（内置类与 `poll.add`）、`fs.stat/fs.trimmed/fs.exec`、`uci.get_first/unload/sections`、`ui.createHandlerFn`、`L.resolveDefault`、`form.Value`（含 `value()` 预设）、`form.FileUpload`（`root_directory`/`editable`）、`form.SectionValue`、`form.GridSection`、`form.DynamicList`、`form.TextValue`、`validation` 的 `port`/`uinteger`/`ipaddr`/`or()` 均可用，无需 ucode 或 23.05+ 才有的接口。
 - **前端语法**：页面使用 ES2020（可选链 `?.`、空值合并 `??`、`replaceChildren`、`String.prototype.includes`、`startsWith`），在 21.02 的 LuCI 中不做转译。请使用 Chrome/Edge 80+、Firefox 74+、Safari 13.1+；不支持 IE（按设计不再兼容旧标准）。
 - **Shell**：两个 init 脚本均为 POSIX sh（busybox ash），无 bash 语法；依赖 `iptables`/`ip6tables`，精简版的 TPROXY 规则在存在 `nft` 时优先使用 nftables，`ipset` 仅在使用 ipset 规则时需要；下载列表功能依赖 `wget`（HTTPS 链接需带 libustream 的 busybox wget 或 wget-ssl）。
-- **构建**：`rules.mk` 强制使用 bash，Makefile 中的花括号展开安全；完整版 init 以 `INSTALL_BIN` 安装，精简版 init 通过 `PKG_FILE_MODES` 指定权限，均为 0755，不依赖仓库检出时的文件权限位。
+- **构建**：`rules.mk` 强制使用 bash，Makefile 中的花括号展开安全；两个 init 脚本均由 `smartdns-conf` / `smartdns-lite-conf` 以 `INSTALL_BIN` 安装为 0755，不依赖仓库检出时的文件权限位。
 
 ## 安装与启用
 
@@ -98,14 +103,25 @@ init 脚本、`/etc/config/smartdns`、`/etc/smartdns/` 数据文件由 `smartdn
 /etc/init.d/smartdns-lite enable   # 使用精简版页面时
 ```
 
-升级时直接 `opkg upgrade smartdns luci-app-smartdns luci-app-smartdns-lite` 即可；`/etc/config/smartdns`、`/etc/config/smartdns-lite` 与 `/etc/smartdns/*` 已注册为 conffile，会保留用户修改。
+升级时按安装的版本选择：
+
+```sh
+# 完整版
+opkg upgrade smartdns-core smartdns-conf luci-app-smartdns
+# 精简版
+opkg upgrade smartdns-core smartdns-lite-conf luci-app-smartdns-lite
+```
+
+`/etc/config/smartdns`、`/etc/config/smartdns-lite` 与 `/etc/smartdns/*` 已注册为 conffile，会保留用户修改。
+
+> 从旧的单包版本（`smartdns`）升级时，包名已改为 `smartdns-core` + `smartdns-conf`/`smartdns-lite-conf`。请先备份 `/etc/config/smartdns` 与 `/etc/smartdns/`，执行 `opkg remove smartdns`，再安装对应的 LuCI 应用包（会自动拉取 `smartdns-core` 与配置包）。旧包与新包都提供 `/etc/init.d/smartdns`，直接覆盖安装会因文件冲突失败。
 
 ## 为什么使用预构建二进制
 
 本仓库直接使用 [PikuZheng/smartdns](https://github.com/PikuZheng/smartdns) 发布的 `smartdns_with_ui` 预构建包，其中已包含 **OpenSSL 3.5.9 (LTS)** 与 **smartdns-ui**。原因如下：
 
 - **OpenSSL 版本**：OpenWrt 21.02 / 22.03 自带的 OpenSSL 为 1.1.1，缺少 QUIC / HTTP3 所需的 TLS 接口，因此 **不支持 DoQ / DoH3**；预构建包内置 OpenSSL 3.5.9 LTS，从而补齐 DoQ / DoH3 支持。
-- **运行库安装策略**：预构建二进制导入了带 `OPENSSL_3.2.0` / `OPENSSL_3.3.0` 版本标记的符号，因此只有系统 OpenSSL ≥ 3.3 时才能直接复用系统库（目前仅 main/SNAPSHOT 的 3.5.x 满足）。21.02（1.1.1）、22.03（1.1.1）、23.05（3.0.19）、24.10（3.0.22）都由隐藏包 `smartdns-openssl` 把两个库安装到 `/usr/lib/smartdns/`。init 脚本启动时设置 `LD_LIBRARY_PATH=/usr/lib/smartdns:/usr/lib:/lib`，因此两种情况都能正确加载。
+- **运行库安装策略**：预构建二进制导入了带 `OPENSSL_3.2.0` / `OPENSSL_3.3.0` 版本标记的符号，因此只有系统 OpenSSL ≥ 3.3 时才能直接复用系统库（目前仅 main/SNAPSHOT 的 3.5.x 满足）。21.02（1.1.1）、22.03（1.1.1）、23.05（3.0.19）、24.10（3.0.22）都由隐藏包 `smartdns-openssl3` 把两个库安装到 `/usr/lib/smartdns/`。init 脚本启动时设置 `LD_LIBRARY_PATH=/usr/lib/smartdns:/usr/lib:/lib`，因此两种情况都能正确加载。
 - **Rust 工具链**：`smartdns-ui` 由 Rust 编写，而 OpenWrt 21.02 的软件源中没有 Rust，无法在 21.02 上现场编译面板，只能使用预构建产物。
 
 只能覆盖官方提供预构建的架构：`aarch64`、`arm`（armv7）、`x86_64`。
@@ -113,7 +129,7 @@ init 脚本、`/etc/config/smartdns`、`/etc/smartdns/` 数据文件由 `smartdn
 ## 升级版本
 
 修改 `smartdns/Makefile` 中的 `PKG_VERSION`，并按架构更新 `PKG_HASH`（对应 release 资产 `smartdns_with_ui.1.2026.v<版本>.<架构>.tar.gz`）。
-三个软件包共用同一压缩包，版本与哈希只需维护一处。
+五个软件包共用同一压缩包，版本与哈希只需维护一处。
 
 ## 构建
 
@@ -123,7 +139,7 @@ ln -s /path/to/smartdns-openwrt/smartdns feeds/package/smartdns
 ln -s /path/to/smartdns-openwrt/luci-app-smartdns feeds/luci/applications/luci-app-smartdns
 ln -s /path/to/smartdns-openwrt/luci-app-smartdns-lite feeds/luci/applications/luci-app-smartdns-lite
 
-make menuconfig   # Network -> IP Addresses and Names -> smartdns；LuCI -> Applications -> luci-app-smartdns -> Include smartdns-ui
+make menuconfig   # Network -> IP Addresses and Names -> smartdns-core/-conf/-lite-conf/smartdns-ui；LuCI -> Applications -> luci-app-smartdns / luci-app-smartdns-lite
 make package/smartdns/compile V=s
 make package/luci-app-smartdns/compile V=s
 make package/luci-app-smartdns-lite/compile V=s

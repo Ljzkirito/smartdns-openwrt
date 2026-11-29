@@ -6,7 +6,7 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=luci-app-smartdns
 PKG_VERSION:=1.2025.47.2
-PKG_RELEASE:=2
+PKG_RELEASE:=3
 
 PKG_LICENSE:=GPL-3.0-or-later
 PKG_MAINTAINER:=Nick Peng <pymumu@gmail.com>
@@ -14,7 +14,8 @@ LUCI_PKGARCH:=all
 
 LUCI_TITLE:=LuCI for smartdns
 LUCI_DESCRIPTION:=Provides Luci for smartdns
-LUCI_DEPENDS:=+smartdns \
+# Only one of luci-app-smartdns / luci-app-smartdns-lite may be installed.
+LUCI_DEPENDS:=+smartdns-core +smartdns-conf \
 	+PACKAGE_$(PKG_NAME)_INCLUDE_WebUI:smartdns-ui
 
 include $(INCLUDE_DIR)/package.mk

@@ -9,7 +9,7 @@
 | --- | --- | --- |
 | `smartdns-core` | 主程序 `/usr/sbin/smartdns`（仅二进制） | `libc`、`libpthread`、`zlib`；系统 OpenSSL < 3.3 时加 `smartdns-openssl3`，≥ 3.3 时加 `libopenssl` |
 | `smartdns-conf` | 完整版 init 脚本 `/etc/init.d/smartdns`、`/etc/config/smartdns`、`/etc/smartdns/` 默认配置与示例 | `smartdns-core` |
-| `smartdns-lite-conf` | 精简版独立 init 脚本 `/etc/init.d/smartdns-lite`、`/etc/config/smartdns-lite`、`/etc/smartdns/custom.conf` 与 `domain-set`/`ip-set` 目录 | `smartdns-core` |
+| `smartdns-lite-conf` | 精简版独立 init 脚本 `/etc/init.d/smartdns-lite`、`/etc/config/smartdns-lite`、`/etc/smartdns-lite/custom.conf` 与 `domain-set`/`ip-set` 目录 | `smartdns-core` |
 | `smartdns-openssl3` | OpenSSL 3 运行库：`/usr/lib/smartdns/libssl.so.3`、`libcrypto.so.3`（隐藏包，系统 OpenSSL < 3.3 时安装） | `libc` |
 | `smartdns-ui` | Web 面板：`/usr/lib/smartdns_ui.so` 与 `/usr/share/smartdns/wwwroot` | `smartdns-core` |
 | `luci-app-smartdns` | 完整版 LuCI 页面（JS、中文翻译、菜单、ACL） | `smartdns-core`、`smartdns-conf`，可选 `smartdns-ui` |
@@ -17,7 +17,7 @@
 
 `smartdns-core` 只包含二进制；init 脚本与配置文件由 `smartdns-conf`（完整版）或 `smartdns-lite-conf`（精简版）提供，两个 LuCI 页面只包含页面资源（JS、翻译、菜单、ACL）。
 
-完整版与精简版共用同一个核心与面板，但 **同一时刻只能安装其中一个 LuCI 应用**：两者都会占用 53 端口 / 接管 dnsmasq，并共用 `/etc/smartdns/custom.conf`，同时启用会互相干扰。不支持同时安装，也不处理两者共存时的冲突。
+完整版与精简版共用同一个核心与面板，但 **同一时刻只能安装其中一个 LuCI 应用**：两者都会占用 53 端口 / 接管 dnsmasq，同时启用会互相干扰。不支持同时安装，也不处理两者共存时的冲突。
 `smartdns-lite-conf` 不提供 `/etc/init.d/smartdns` 与 `/etc/config/smartdns`：精简版由自己的 init 直接启动独立的 `smartdns-lite` 实例，不依赖 `smartdns-conf`。
 
 安装 `luci-app-smartdns` 时，`Include WebUI` 选项（`PACKAGE_luci-app-smartdns_INCLUDE_WebUI`，**默认关闭**）决定是否一并安装面板。
@@ -83,7 +83,7 @@
 - 关闭本页面中的 `enabled` 后，会删除生成的配置、恢复 dnsmasq 并停止实例；执行 `/etc/init.d/smartdns-lite stop` 同样会恢复 dnsmasq 并清理 TPROXY 规则。
 - 基础设置页提供测速模式、响应模式、双栈 IP 优选、域名预加载、缓存过期服务、缓存大小、持久化缓存、缓存文件、解析本地主机名、mDNS 查询、强制 AAAA/HTTPS SOA、域名 TTL（含最小/最大值）等解析与缓存选项，语义与默认值均与完整版一致。
 - 安装 `smartdns-ui` 后，基础设置页会显示 WebUI 选项（启用、端口、数据库目录、日志保存天数）；启用后 `plugin smartdns_ui.so`、`data-dir` 等指令写入本页面生成的配置文件，运行状态右侧同时出现“打开 WebUI”按钮。默认数据目录为 `/var/lib/smartdns-lite`，避免与完整版的数据库互相影响。
-- 精简版使用 `/etc/smartdns/custom.conf`（自定义配置页，由 `smartdns-lite-conf` 提供），缓存文件也默认位于 `/etc/smartdns/`；目录与完整版相同，但两者互斥安装，不会互相覆盖。同一时刻只应启用其中一个页面，否则会重复接管 dnsmasq 或争抢端口。
+- 精简版使用独立的 `/etc/smartdns-lite/` 目录：自定义配置页读写 `/etc/smartdns-lite/custom.conf`，上传目录为 `/etc/smartdns-lite/{domain-set,ip-set}`，缓存文件默认 `/etc/smartdns-lite/smartdns.cache`，与完整版的 `/etc/smartdns/` 完全分离。运行配置也分开（完整版 `/var/etc/smartdns/smartdns.conf`，精简版 `/var/etc/smartdns/smartdns-lite.conf`）。
 
 ## 兼容性（OpenWrt 21.02）
 
@@ -111,9 +111,9 @@ opkg upgrade smartdns-core smartdns-conf luci-app-smartdns
 opkg upgrade smartdns-core smartdns-lite-conf luci-app-smartdns-lite
 ```
 
-`/etc/config/smartdns`、`/etc/config/smartdns-lite` 与 `/etc/smartdns/*` 已注册为 conffile，会保留用户修改。
+`/etc/config/smartdns`、`/etc/config/smartdns-lite`、`/etc/smartdns/*` 与 `/etc/smartdns-lite/custom.conf` 已注册为 conffile，会保留用户修改。
 
-> 从旧的单包版本（`smartdns`）升级时，包名已改为 `smartdns-core` + `smartdns-conf`/`smartdns-lite-conf`。请先备份 `/etc/config/smartdns` 与 `/etc/smartdns/`，执行 `opkg remove smartdns`，再安装对应的 LuCI 应用包（会自动拉取 `smartdns-core` 与配置包）。旧包与新包都提供 `/etc/init.d/smartdns`，直接覆盖安装会因文件冲突失败。
+> 从旧的单包版本（`smartdns`）升级时，包名已改为 `smartdns-core` + `smartdns-conf`/`smartdns-lite-conf`。请先备份 `/etc/config/smartdns`、`/etc/config/smartdns-lite` 与 `/etc/smartdns/`、`/etc/smartdns-lite/`，执行 `opkg remove smartdns`，再安装对应的 LuCI 应用包（会自动拉取 `smartdns-core` 与配置包）。升级到完整版时，旧包与 `smartdns-conf` 都提供 `/etc/init.d/smartdns`，直接覆盖安装会因文件冲突失败；升级到精简版时，旧包遗留的 `/etc/init.d/smartdns`、`/etc/config/smartdns` 与 `/etc/smartdns/` 不再被使用，可手动删除。
 
 ## 为什么使用预构建二进制
 

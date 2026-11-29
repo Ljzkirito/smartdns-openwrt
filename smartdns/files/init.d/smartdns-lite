@@ -20,7 +20,7 @@ STOP=82
 NAME=smartdns-lite
 USE_PROCD=1
 
-SMARTDNS_CONF_DIR="/etc/smartdns"
+SMARTDNS_CONF_DIR="/etc/smartdns-lite"
 CUSTOM_CONF="${SMARTDNS_CONF_DIR}/custom.conf"
 SMARTDNS_VAR_CONF_DIR="/var/etc/smartdns"
 SMARTDNS_CONF="${SMARTDNS_VAR_CONF_DIR}/smartdns-lite.conf"
@@ -462,7 +462,7 @@ load_service()
 	[ -z "$cache_size" ] || conf_append "cache-size" "$cache_size"
 
 	config_get_bool cache_persist "$section" "cache_persist" "1"
-	config_get cache_file "$section" "cache_file" "/etc/smartdns/smartdns.cache"
+	config_get cache_file "$section" "cache_file" "${SMARTDNS_CONF_DIR}/smartdns.cache"
 	if [ "$cache_persist" = "1" ]; then
 		conf_append "cache-persist" "yes"
 		conf_append "cache-file" "$cache_file"

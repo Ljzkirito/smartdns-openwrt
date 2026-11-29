@@ -105,7 +105,7 @@ endef
 
 define Package/smartdns-lite-conf/conffiles
 /etc/config/smartdns-lite
-/etc/smartdns/custom.conf
+/etc/smartdns-lite/custom.conf
 endef
 
 define Package/smartdns-ui
@@ -158,8 +158,8 @@ define Package/smartdns-lite-conf/install
 	$(INSTALL_BIN) $(CURDIR)/files/init.d/smartdns-lite $(1)/etc/init.d/
 	$(INSTALL_DIR) $(1)/etc/config
 	$(INSTALL_CONF) $(CURDIR)/files/config/smartdns-lite $(1)/etc/config/
-	$(INSTALL_DIR) $(1)/etc/smartdns/{domain-set,ip-set}
-	$(INSTALL_CONF) $(CURDIR)/files/smartdns-lite/custom.conf $(1)/etc/smartdns/
+	$(INSTALL_DIR) $(1)/etc/smartdns-lite/{domain-set,ip-set}
+	$(INSTALL_CONF) $(CURDIR)/files/smartdns-lite/custom.conf $(1)/etc/smartdns-lite/
 endef
 
 define Package/smartdns-openssl3/install

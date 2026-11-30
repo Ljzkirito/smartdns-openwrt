@@ -449,18 +449,66 @@ msgstr "IP 地址映射，将所有 CloudFlare CDN IP 映射到指定 IP，可�
 msgid "smartdns custom settings"
 msgstr "SmartDNS 自定义设置"
 
-#: smartdns-lite.js:549
+#: smartdns-lite.js:548
+msgid "Log Level"
+msgstr "日志级别"
+
+#: smartdns-lite.js:559
+msgid "Log Output Mode"
+msgstr "日志输出模式"
+
+#: smartdns-lite.js:562
+msgid "file"
+msgstr "文件"
+
+#: smartdns-lite.js:563
+msgid "syslog"
+msgstr "系统日志"
+
+#: smartdns-lite.js:565
+msgid "Log Size"
+msgstr "日志大小"
+
+#: smartdns-lite.js:570
+msgid "Log Number"
+msgstr "日志数量"
+
+#: smartdns-lite.js:575
+msgid "Log File"
+msgstr "日志文件路径"
+
+#: smartdns-lite.js:580
+msgid "Enable Audit Log"
+msgstr "启用审计日志"
+
+#: smartdns-lite.js:584
+msgid "Audit Log Output Mode"
+msgstr "审计日志输出模式"
+
+#: smartdns-lite.js:591
+msgid "Audit Log Size"
+msgstr "审计日志大小"
+
+#: smartdns-lite.js:596
+msgid "Audit Log Number"
+msgstr "审计日志数量"
+
+#: smartdns-lite.js:601
+msgid "Audit Log File"
+msgstr "审计日志文件路径"
+
+#: smartdns-lite.js:607
 msgid "SmartDNS official website"
 msgstr "SmartDNS 官方网站"
 
-#: smartdns-lite.js:550
+#: smartdns-lite.js:608
 msgid "open website"
 msgstr "打开网站"
 
-#: smartdns-lite.js:554
+#: smartdns-lite.js:612
 msgid "Restart Service"
 msgstr "重启服务"
 
-#: smartdns-lite.js:561
+#: smartdns-lite.js:619
 msgid "Restart"
 msgstr "重启"

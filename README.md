@@ -90,6 +90,7 @@ server 119.29.29.29 -bootstrap-dns
 - 高级设置页提供测速模式、响应模式、双栈 IP 优选、域名预加载、缓存过期服务、缓存大小、持久化缓存、缓存文件、解析本地主机名、mDNS 查询、强制 AAAA/HTTPS SOA、域名 TTL（含最小/最大值）等解析与缓存选项，语义与默认值均与完整版一致；基础设置页只保留服务开关、上游、广告拦截、服务模式与端口。
 - 安装 `smartdns-ui` 后，基础设置页会显示 WebUI 选项（启用、端口、数据库目录、日志保存天数）；启用后 `plugin smartdns_ui.so`、`data-dir` 等指令写入本页面生成的配置文件，运行状态右侧同时出现“打开 WebUI”按钮。默认数据目录为 `/var/lib/smartdns-lite`，避免与完整版的数据库互相影响。
 - 精简版使用独立的 `/etc/smartdns-lite/` 目录：自定义配置页读写 `/etc/smartdns-lite/custom.conf`，上传目录为 `/etc/smartdns-lite/{domain-set,ip-set}`，缓存文件默认 `/etc/smartdns-lite/smartdns.cache`，与完整版的 `/etc/smartdns/` 完全分离。运行配置也分开（完整版 `/var/etc/smartdns/smartdns.conf`，精简版 `/var/etc/smartdns/smartdns-lite.conf`）。
+- 自定义设置页在 `custom.conf` 编辑框下方提供日志与审计选项（与完整版同名同义）：`log_level`、`log_output_mode`、`log_size`、`log_num`、`log_file`，以及 `enable_audit_log`、`audit_log_output_mode`、`audit_log_size`、`audit_log_num`、`audit_log_file`。精简版默认 `log_level=off`、`log_output_mode=syslog`、审计关闭，其余默认值与完整版相同（文件模式 `64K` × `1`）；即默认不记录日志，需要排查问题时再调高级别。
 
 ## 兼容性（OpenWrt 21.02）
 

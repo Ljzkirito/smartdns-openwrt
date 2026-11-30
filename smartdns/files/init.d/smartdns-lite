@@ -378,7 +378,8 @@ load_service()
 	local speed_check_mode response_mode dualstack_ip_selection prefetch_domain serve_expired
 	local cache_size cache_file cache_persist resolve_local_hostnames mdns_lookup
 	local force_aaaa_soa force_https_soa rr_ttl rr_ttl_min rr_ttl_max qtype_soa_list=""
-	local dnsmasq_lease_file odhcpd_lease_file ui ui_port ui_data_dir ui_log_max_age
+	local dnsmasq_lease_file odhcpd_lease_file ui ui_port ui_data_dir ui_log_max_age log_level log_output_mode log_size log_num log_file
+	local enable_audit_log audit_log_output_mode audit_log_size audit_log_num audit_log_file
 
 	[ "$INSTANCE_STARTED" = "1" ] && return
 
@@ -513,6 +514,36 @@ load_service()
 			logger -t smartdns-lite "WebUI is enabled but smartdns-ui is not installed, skipping"
 		fi
 	fi
+
+	config_get log_level "$section" "log_level" "off"
+	conf_append "log-level" "${log_level:-off}"
+
+	config_get log_size "$section" "log_size" "64K"
+	[ -n "$log_size" ] && conf_append "log-size" "$log_size"
+
+	config_get log_num "$section" "log_num" "1"
+	[ -n "$log_num" ] && conf_append "log-num" "$log_num"
+
+	config_get log_file "$section" "log_file" ""
+	[ -n "$log_file" ] && conf_append "log-file" "$log_file"
+
+	config_get log_output_mode "$section" "log_output_mode" "syslog"
+	[ "$log_output_mode" = "syslog" ] && conf_append "log-syslog" "yes"
+
+	config_get_bool enable_audit_log "$section" "enable_audit_log" "0"
+	[ "$enable_audit_log" = "1" ] && conf_append "audit-enable" "yes"
+
+	config_get audit_log_size "$section" "audit_log_size" "64K"
+	[ -n "$audit_log_size" ] && conf_append "audit-size" "$audit_log_size"
+
+	config_get audit_log_num "$section" "audit_log_num" "1"
+	[ -n "$audit_log_num" ] && conf_append "audit-num" "$audit_log_num"
+
+	config_get audit_log_file "$section" "audit_log_file" ""
+	[ -n "$audit_log_file" ] && conf_append "audit-file" "$audit_log_file"
+
+	config_get audit_log_output_mode "$section" "audit_log_output_mode" "file"
+	[ "$audit_log_output_mode" = "syslog" ] && conf_append "audit-syslog" "yes"
 
 	[ -e "$CUSTOM_CONF" ] && conf_append "conf-file" "$CUSTOM_CONF"
 

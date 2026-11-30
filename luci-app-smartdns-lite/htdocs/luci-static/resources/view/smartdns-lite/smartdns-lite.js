@@ -161,6 +161,7 @@ return view.extend({
 		s.anonymous = true;
 
 		s.tab('settings', _('Basic Settings'));
+		s.tab('advanced', _('Advanced Settings'));
 		s.tab('parental', _('Parental Control Settings'));
 		s.tab('rules', _('Domain Rules Settings'));
 		s.tab('cloudflare', _('CloudFlare CDN IP Settings'),
@@ -204,9 +205,9 @@ return view.extend({
 		o.depends('server_mode', 'dnsmasq_upstream');
 
 		///////////////////////////////////////
-		// Resolver and Cache
+		// Advanced Settings / Resolver and Cache
 		///////////////////////////////////////
-		o = s.taboption('settings', form.Value, 'speed_check_mode', _('Speed Check Mode'),
+		o = s.taboption('advanced', form.Value, 'speed_check_mode', _('Speed Check Mode'),
 			_('Smartdns speed check mode.'));
 		o.rmempty = true;
 		o.placeholder = 'default';
@@ -247,7 +248,7 @@ return view.extend({
 			return true;
 		};
 
-		o = s.taboption('settings', form.ListValue, 'response_mode', _('Response Mode'),
+		o = s.taboption('advanced', form.ListValue, 'response_mode', _('Response Mode'),
 			_('Smartdns response mode, First Ping: return the first ping IP, Fastest IP: return the fastest IP, Fastest Response: return the fastest DNS response.'));
 		o.rmempty = true;
 		o.placeholder = 'default';
@@ -257,71 +258,71 @@ return view.extend({
 		o.value('fastest-ip', _('Fastest IP'));
 		o.value('fastest-response', _('Fastest Response'));
 
-		o = s.taboption('settings', form.Flag, 'dualstack_ip_selection', _('Dual-stack IP Selection'),
+		o = s.taboption('advanced', form.Flag, 'dualstack_ip_selection', _('Dual-stack IP Selection'),
 			_('Enable IP selection between IPv4 and IPv6'));
 		o.rmempty = false;
 		o.default = o.enabled;
 
-		o = s.taboption('settings', form.Flag, 'prefetch_domain', _('Domain prefetch'),
+		o = s.taboption('advanced', form.Flag, 'prefetch_domain', _('Domain prefetch'),
 			_('Enable domain prefetch, accelerate domain response speed.'));
 		o.rmempty = true;
 		o.default = o.enabled;
 
-		o = s.taboption('settings', form.Flag, 'serve_expired', _('Serve expired'),
+		o = s.taboption('advanced', form.Flag, 'serve_expired', _('Serve expired'),
 			_('Attempts to serve old responses from cache with a TTL of 0 in the response without waiting for the actual resolution to finish.'));
 		o.rmempty = false;
 		o.default = o.enabled;
 
-		o = s.taboption('settings', form.Value, 'cache_size', _('Cache Size'),
+		o = s.taboption('advanced', form.Value, 'cache_size', _('Cache Size'),
 			_('DNS domain result cache size'));
 		o.placeholder = '8000';
 		o.default = 8000;
 		o.rmempty = true;
 
-		o = s.taboption('settings', form.Flag, 'cache_persist', _('Cache Persist'),
+		o = s.taboption('advanced', form.Flag, 'cache_persist', _('Cache Persist'),
 			_('Write cache to disk on exit and load on startup.'));
 		o.rmempty = false;
 		o.default = o.enabled;
 
-		o = s.taboption('settings', form.Value, 'cache_file', _('Cache File'),
+		o = s.taboption('advanced', form.Value, 'cache_file', _('Cache File'),
 			_('Cache persist file path, used when cache persist is enabled.'));
 		o.placeholder = '/etc/smartdns-lite/smartdns.cache';
 		o.datatype = 'string';
 		o.rmempty = true;
 		o.depends('cache_persist', '1');
 
-		o = s.taboption('settings', form.Flag, 'resolve_local_hostnames', _('Resolve Local Hostnames'),
+		o = s.taboption('advanced', form.Flag, 'resolve_local_hostnames', _('Resolve Local Hostnames'),
 			_('Resolve local hostnames by reading Dnsmasq or odhcpd lease files.'));
 		o.rmempty = false;
 		o.default = o.enabled;
 
-		o = s.taboption('settings', form.Flag, 'mdns_lookup', _('mDNS Lookup'),
+		o = s.taboption('advanced', form.Flag, 'mdns_lookup', _('mDNS Lookup'),
 			_('Resolve local network hostname via mDNS protocol.'));
 		o.rmempty = true;
 		o.default = o.enabled;
 
-		o = s.taboption('settings', form.Flag, 'force_aaaa_soa', _('Force AAAA SOA'),
+		o = s.taboption('advanced', form.Flag, 'force_aaaa_soa', _('Force AAAA SOA'),
 			_('Force AAAA SOA.'));
 		o.rmempty = true;
 		o.default = o.disabled;
 
-		o = s.taboption('settings', form.Flag, 'force_https_soa', _('Force HTTPS SOA'),
+		o = s.taboption('advanced', form.Flag, 'force_https_soa', _('Force HTTPS SOA'),
 			_('Force HTTPS SOA.'));
 		o.rmempty = false;
 		o.default = o.enabled;
 
-		o = s.taboption('settings', form.Value, 'rr_ttl', _('Domain TTL'),
+		o = s.taboption('advanced', form.Value, 'rr_ttl', _('Domain TTL'),
 			_('TTL for all domain result.'));
 		o.rmempty = true;
 
-		o = s.taboption('settings', form.Value, 'rr_ttl_min', _('Domain TTL Min'),
+		o = s.taboption('advanced', form.Value, 'rr_ttl_min', _('Domain TTL Min'),
 			_('Minimum TTL for all domain result.'));
 		o.rmempty = true;
 		o.placeholder = '600';
 		o.default = 600;
 		o.optional = true;
 
-		o = s.taboption('settings', form.Value, 'rr_ttl_max', _('Domain TTL Max'),
+		o = s.taboption('advanced', form.Value, 'rr_ttl_max', _('Domain TTL Max'),
 			_('Maximum TTL for all domain result.'));
 		o.rmempty = true;
 

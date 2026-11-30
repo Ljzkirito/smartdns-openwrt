@@ -8,5 +8,3 @@ config smartdns-lite
 	option mdns_lookup '1'
 	list servers 'h3://dns.alidns.com/dns-query'
 	list servers 'https://doh.pub/dns-query'
-	list servers 'udp://223.5.5.5 -bootstrap-dns'
-	list servers 'udp://119.29.29.29 -bootstrap-dns'

@@ -22,17 +22,3 @@ config server
 	option name 'DNSPod'
 	option ip 'https://doh.pub/dns-query'
 	option type 'https'
-
-config server
-	option enabled '1'
-	option name 'Bootstrap DNS'
-	option ip '223.5.5.5'
-	option type 'udp'
-	option addition_arg '-bootstrap-dns'
-
-config server
-	option enabled '1'
-	option name 'Bootstrap DNS'
-	option ip '119.29.29.29'
-	option type 'udp'
-	option addition_arg '-bootstrap-dns'

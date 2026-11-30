@@ -61,8 +61,14 @@
 | Bootstrap DNS | `223.5.5.5` | udp | `-bootstrap-dns` |
 | Bootstrap DNS | `119.29.29.29` | udp | `-bootstrap-dns` |
 
-只含域名的上游本身需要先解析域名，因此默认附带两个 `-bootstrap-dns` 的纯 IP 上游用于引导。
-完整版把四条记录写成 `config server`；精简版把前两条写成 `list servers`，两条 Bootstrap 使用带选项的 `udp://<ip> -bootstrap-dns` 形式，由精简版 init 原样拼接为 `server` 行。
+只含域名的上游本身需要先解析域名，因此默认附带两个 `-bootstrap-dns` 的纯 IP 上游用于引导。这两条记录不写入 UCI 配置，而是放在 `custom.conf`（完整版 `/etc/smartdns/custom.conf`、精简版 `/etc/smartdns-lite/custom.conf`）中：
+
+```conf
+server 223.5.5.5 -bootstrap-dns
+server 119.29.29.29 -bootstrap-dns
+```
+
+因此 UCI 中的上游只有 Alidns（h3）与 DNSPod（https）两条：完整版对应两个 `config server`，精简版对应两条 `list servers`；Bootstrap 则随自定义配置一起显示和编辑，不再出现在上游列表中。
 
 ## 关于 luci-app-smartdns-lite
 

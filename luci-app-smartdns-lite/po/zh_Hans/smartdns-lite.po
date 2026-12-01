@@ -381,134 +381,134 @@ msgstr "指定域名的上游服务器；未指定时使用默认服务器。"
 msgid "Speed check mode for matching domains."
 msgstr "匹配域名的测速模式。"
 
-#: smartdns-lite.js:458
+#: smartdns-lite.js:467
 msgid "Use Internal IP Rules"
 msgstr "使用内置 IP 规则"
 
-#: smartdns-lite.js:459
+#: smartdns-lite.js:468
 msgid "Use internal IP rules to forward data to TPROXY service when the domain matches, avoiding the need to configure IP rules."
 msgstr "域名匹配时使用内置 IP 规则将数据转发至 TPROXY 服务，无需另行配置 IP 规则。"
 
-#: smartdns-lite.js:463
+#: smartdns-lite.js:472
 msgid "IPset Name"
 msgstr "IPset 名称"
 
-#: smartdns-lite.js:463
+#: smartdns-lite.js:472
 msgid "IPset name."
 msgstr "IPset 名称。"
 
-#: smartdns-lite.js:472
+#: smartdns-lite.js:481
 msgid "ipset name format error, format: [#[4|6]:]ipsetname"
 msgstr "IPset 名称格式错误，格式：[#[4|6]:]ipsetname"
 
-#: smartdns-lite.js:479
+#: smartdns-lite.js:488
 msgid "NFTset Name"
 msgstr "NFTset 名称"
 
-#: smartdns-lite.js:480
+#: smartdns-lite.js:489
 msgid "NFTset name, format: [#[4|6]:[family#table#set]]"
 msgstr "NFTset 名称，格式：[#[4|6]:[family#table#set]]"
 
-#: smartdns-lite.js:489
+#: smartdns-lite.js:498
 msgid "NFTset name format error, format: [#[4|6]:[family#table#set]]"
 msgstr "NFTset 名称格式错误，格式：[#[4|6]:[family#table#set]]"
 
-#: smartdns-lite.js:496
+#: smartdns-lite.js:505
 msgid "TPROXY Server Port"
 msgstr "TPROXY 服务端口"
 
-#: smartdns-lite.js:497
+#: smartdns-lite.js:506
 msgid "TPROXY server port used for forwarding data requests, please make sure this port has enabled TPROXY service."
 msgstr "用于转发数据请求的 TPROXY 服务端口，请确认该端口已启用 TPROXY 服务。"
 
-#: smartdns-lite.js:505
+#: smartdns-lite.js:514
 msgid "A TPROXY server port is required when using internal IP rules."
 msgstr "使用内部 IP 规则时必须填写 TPROXY 服务端口。"
 
-#: smartdns-lite.js:514
+#: smartdns-lite.js:523
 msgid "Enable or disable cloudflare cdn ip accelerating."
 msgstr "启用或禁用 CloudFlare CDN IP 加速。"
 
-#: smartdns-lite.js:518
+#: smartdns-lite.js:527
 msgid "CloudFlare CDN IP File"
 msgstr "CloudFlare CDN IP 文件"
 
-#: smartdns-lite.js:519
+#: smartdns-lite.js:528
 msgid "Upload CloudFlare cdn ip list file, please refer to https://www.cloudflare.com/ips"
 msgstr "上传 CloudFlare CDN IP 列表文件，参考 https://www.cloudflare.com/ips"
 
-#: smartdns-lite.js:525
+#: smartdns-lite.js:534
 msgid "IP alias"
 msgstr "IP 别名"
 
-#: smartdns-lite.js:526
+#: smartdns-lite.js:535
 msgid "IP Address Mapping, mapping all CloudFlare CDN IPs to the specified IP, can be used to accelerate CloudFlare's CDN websites."
 msgstr "IP 地址映射，将所有 CloudFlare CDN IP 映射到指定 IP，可用于加速 CloudFlare 的 CDN 网站。"
 
-#: smartdns-lite.js:535
+#: smartdns-lite.js:544
 msgid "smartdns custom settings"
 msgstr "SmartDNS 自定义设置"
 
-#: smartdns-lite.js:548
+#: smartdns-lite.js:557
 msgid "Log Level"
 msgstr "日志级别"
 
-#: smartdns-lite.js:559
+#: smartdns-lite.js:568
 msgid "Log Output Mode"
 msgstr "日志输出模式"
 
-#: smartdns-lite.js:562
+#: smartdns-lite.js:571
 msgid "file"
 msgstr "文件"
 
-#: smartdns-lite.js:563
+#: smartdns-lite.js:572
 msgid "syslog"
 msgstr "系统日志"
 
-#: smartdns-lite.js:565
+#: smartdns-lite.js:574
 msgid "Log Size"
 msgstr "日志大小"
 
-#: smartdns-lite.js:570
+#: smartdns-lite.js:579
 msgid "Log Number"
 msgstr "日志数量"
 
-#: smartdns-lite.js:575
+#: smartdns-lite.js:584
 msgid "Log File"
 msgstr "日志文件路径"
 
-#: smartdns-lite.js:580
+#: smartdns-lite.js:589
 msgid "Enable Audit Log"
 msgstr "启用审计日志"
 
-#: smartdns-lite.js:584
+#: smartdns-lite.js:593
 msgid "Audit Log Output Mode"
 msgstr "审计日志输出模式"
 
-#: smartdns-lite.js:591
+#: smartdns-lite.js:600
 msgid "Audit Log Size"
 msgstr "审计日志大小"
 
-#: smartdns-lite.js:596
+#: smartdns-lite.js:605
 msgid "Audit Log Number"
 msgstr "审计日志数量"
 
-#: smartdns-lite.js:601
+#: smartdns-lite.js:610
 msgid "Audit Log File"
 msgstr "审计日志文件路径"
 
-#: smartdns-lite.js:607
+#: smartdns-lite.js:616
 msgid "SmartDNS official website"
 msgstr "SmartDNS 官方网站"
 
-#: smartdns-lite.js:608
+#: smartdns-lite.js:617
 msgid "open website"
 msgstr "打开网站"
 
-#: smartdns-lite.js:612
+#: smartdns-lite.js:621
 msgid "Restart Service"
 msgstr "重启服务"
 
-#: smartdns-lite.js:619
+#: smartdns-lite.js:628
 msgid "Restart"
 msgstr "重启"

@@ -1633,7 +1633,7 @@ return view.extend({
 
 			const nftset = value.split(",")
 			for (const nfts of nftset) {
-				if (!/#[4|6]:[a-zA-Z0-9\-_]+#[a-zA-Z0-9\-_]+#[a-zA-Z0-9\-_]+$/.test(nfts)) {
+				if (!/^#[4|6]:[a-zA-Z0-9\-_]+#[a-zA-Z0-9\-_]+#[a-zA-Z0-9\-_]+$/.test(nfts)) {
 					return _("NFTset name format error, format: [#[4|6]:[family#table#set]]");
 				}
 			}

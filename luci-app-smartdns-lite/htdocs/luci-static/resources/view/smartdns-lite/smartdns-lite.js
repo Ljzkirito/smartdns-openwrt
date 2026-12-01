@@ -424,6 +424,8 @@ return view.extend({
 		o.value('ping,tcp:443,tcp:80');
 		o.value('tcp:80,tcp:443,ping');
 		o.value('tcp:443,tcp:80,ping');
+		o.value('tcp-syn:80,tcp-syn:443,ping');
+		o.value('tcp-syn:443,tcp-syn:80,ping');
 		o.validate = function (section_id, value) {
 			if (!value || value === 'none')
 				return true;
@@ -435,6 +437,13 @@ return view.extend({
 				if (mode.startsWith('tcp:')) {
 					if (!mode.split(':')[1])
 						return _('TCP port is empty');
+
+					continue;
+				}
+
+				if (mode.startsWith('tcp-syn:')) {
+					if (!mode.split(':')[1])
+						return _('TCP SYN port is empty');
 
 					continue;
 				}

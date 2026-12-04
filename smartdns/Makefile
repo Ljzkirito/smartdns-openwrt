@@ -8,7 +8,7 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=smartdns
 PKG_VERSION:=48.5.7
-PKG_RELEASE:=5
+PKG_RELEASE:=6
 
 ifeq ($(ARCH),aarch64)
   PKG_ARCH:=aarch64
@@ -34,6 +34,7 @@ PKG_LICENSE_FILES:=LICENSE
 
 include $(INCLUDE_DIR)/package.mk
 
+# Target OpenWrt 24.10, 25.12 and main (firewall4 only).
 # The prebuilt binary imports OPENSSL_3.2.0 / OPENSSL_3.3.0 versioned symbols,
 # so the system OpenSSL must be at least 3.5 to satisfy them. Older systems
 # (including 23.05 and 24.10 with OpenSSL 3.0) keep the bundled runtime.
@@ -53,7 +54,7 @@ define Package/smartdns-lite
   SUBMENU:=IP Addresses and Names
   URL:=https://www.github.com/pymumu/smartdns/
   TITLE:=smartdns lite server
-  DEPENDS:=@(aarch64||arm||x86_64) +libc +libpthread +zlib $(SMARTDNS_OPENSSL_DEP)
+  DEPENDS:=@(aarch64||arm||x86_64) +libc +libpthread +zlib +firewall4 $(SMARTDNS_OPENSSL_DEP)
 endef
 
 define Package/smartdns-lite/description

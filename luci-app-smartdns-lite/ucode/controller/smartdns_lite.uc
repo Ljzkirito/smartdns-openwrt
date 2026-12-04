@@ -35,8 +35,8 @@ const SCALARS = [
 	'server_mode', 'port', 'speed_check_mode', 'response_mode', 'cache_size',
 	'cache_file', 'rr_ttl', 'rr_ttl_min', 'rr_ttl_max', 'ui_port', 'ui_data_dir',
 	'ui_log_max_age', 'ad_block_file', 'pc_client_addr_file', 'pc_block_file',
-	'rules_domain_file', 'rules_speed_check_mode', 'rules_ipset_name',
-	'rules_nftset_name', 'tproxy_server_port', 'cloudflare_cdn_ip_file',
+	'rules_domain_file', 'rules_speed_check_mode', 'rules_nftset_name',
+	'tproxy_server_port', 'cloudflare_cdn_ip_file',
 	'log_level', 'log_output_mode', 'log_size', 'log_num', 'log_file',
 	'audit_log_output_mode', 'audit_log_size', 'audit_log_num', 'audit_log_file',
 	'custom_conf'
@@ -286,10 +286,6 @@ function validate(form) {
 		add('rules_speed_check_mode', T('Speed check mode is invalid.'));
 
 	if (form.use_internal_rules == '0') {
-		for (let ipset in split(form.rules_ipset_name, ','))
-			if (ipset != '' && !match(ipset, /^(#[4|6]:)?[a-zA-Z0-9\-_]+$/))
-				add('rules_ipset_name', T('ipset name format error, format: [#[4|6]:]ipsetname'));
-
 		for (let nftset in split(form.rules_nftset_name, ','))
 			if (nftset != '' && !match(nftset, /^#[4|6]:[a-zA-Z0-9\-_]+#[a-zA-Z0-9\-_]+#[a-zA-Z0-9\-_]+$/))
 				add('rules_nftset_name', T('NFTset name format error, format: [#[4|6]:[family#table#set]]'));

@@ -25,8 +25,6 @@ CUSTOM_CONF="${SMARTDNS_CONF_DIR}/custom.conf"
 SMARTDNS_VAR_CONF_DIR="/var/etc/smartdns"
 SMARTDNS_CONF="${SMARTDNS_VAR_CONF_DIR}/smartdns-lite.conf"
 SMARTDNS_CONF_TMP="${SMARTDNS_CONF}.tmp"
-IPSET4="smartdns_lite4"
-IPSET6="smartdns_lite6"
 
 DNSMASQ_RESTART="0"
 INSTANCE_STARTED="0"
@@ -174,43 +172,22 @@ stop_main_dns()
 setup_tproxy_rules()
 {
 	local tproxy_port="$1"
-	local table_type="$2"
 
 	ip rule add fwmark 1104 lookup 981
 	ip route add local 0.0.0.0/0 dev lo table 981
 	ip -6 route add local ::/0 dev lo table 981
 
-	if [ "$table_type" = "iptable" ]; then
-		ipset create "${IPSET4}" hash:ip >/dev/null 2>&1
-		ipset create "${IPSET6}" hash:ip family inet6 >/dev/null 2>&1
+	nft add table ip smartdns_lite
+	nft add set ip smartdns_lite ipv4 '{ type ipv4_addr; flags interval; auto-merge; }'
+	nft add chain ip smartdns_lite prerouting '{ type filter hook prerouting priority 0; }'
+	nft add rule ip smartdns_lite prerouting meta l4proto tcp ip daddr @ipv4 tproxy to 127.0.0.1:"${tproxy_port}" mark set 1104
+	nft add rule ip smartdns_lite prerouting meta l4proto udp ip daddr @ipv4 tproxy to 127.0.0.1:"${tproxy_port}" mark set 1104
 
-		iptables -t mangle -N SMARTDNS_LITE
-		iptables -t mangle -A SMARTDNS_LITE -p tcp -m set --match-set "${IPSET4}" dst -j TPROXY --on-ip 127.0.0.1 --on-port "${tproxy_port}" --tproxy-mark 1104
-		iptables -t mangle -A SMARTDNS_LITE -p udp -m set --match-set "${IPSET4}" dst -j TPROXY --on-ip 127.0.0.1 --on-port "${tproxy_port}" --tproxy-mark 1104
-		iptables -t mangle -A SMARTDNS_LITE -j ACCEPT
-		iptables -t mangle -A PREROUTING -j SMARTDNS_LITE
-
-		ip6tables -t mangle -N SMARTDNS_LITE
-		ip6tables -t mangle -A SMARTDNS_LITE -p tcp -m set --match-set "${IPSET6}" dst -j TPROXY --on-ip ::1 --on-port "${tproxy_port}" --tproxy-mark 1104
-		ip6tables -t mangle -A SMARTDNS_LITE -p udp -m set --match-set "${IPSET6}" dst -j TPROXY --on-ip ::1 --on-port "${tproxy_port}" --tproxy-mark 1104
-		ip6tables -t mangle -A SMARTDNS_LITE -j ACCEPT
-		ip6tables -t mangle -A PREROUTING -j SMARTDNS_LITE
-	elif [ "$table_type" = "nftable" ]; then
-		nft add table ip smartdns_lite
-		nft add set ip smartdns_lite ipv4 '{ type ipv4_addr; flags interval; auto-merge; }'
-		nft add chain ip smartdns_lite prerouting '{ type filter hook prerouting priority 0; }'
-		nft add rule ip smartdns_lite prerouting meta l4proto tcp ip daddr @ipv4 tproxy to 127.0.0.1:"${tproxy_port}" mark set 1104
-		nft add rule ip smartdns_lite prerouting meta l4proto udp ip daddr @ipv4 tproxy to 127.0.0.1:"${tproxy_port}" mark set 1104
-
-		nft add table ip6 smartdns_lite
-		nft add set ip6 smartdns_lite ipv6 '{ type ipv6_addr; flags interval; auto-merge; }'
-		nft add chain ip6 smartdns_lite prerouting6 '{ type filter hook prerouting priority 0; }'
-		nft add rule ip6 smartdns_lite prerouting6 meta l4proto tcp ip6 daddr @ipv6 tproxy to "[::1]:${tproxy_port}" mark set 1104
-		nft add rule ip6 smartdns_lite prerouting6 meta l4proto udp ip6 daddr @ipv6 tproxy to "[::1]:${tproxy_port}" mark set 1104
-	else
-		echo "table_type error"
-		return 1
-	fi
+	nft add table ip6 smartdns_lite
+	nft add set ip6 smartdns_lite ipv6 '{ type ipv6_addr; flags interval; auto-merge; }'
+	nft add chain ip6 smartdns_lite prerouting6 '{ type filter hook prerouting priority 0; }'
+	nft add rule ip6 smartdns_lite prerouting6 meta l4proto tcp ip6 daddr @ipv6 tproxy to "[::1]:${tproxy_port}" mark set 1104
+	nft add rule ip6 smartdns_lite prerouting6 meta l4proto udp ip6 daddr @ipv6 tproxy to "[::1]:${tproxy_port}" mark set 1104
 }
 
 clear_tproxy_rules()
@@ -218,18 +195,8 @@ clear_tproxy_rules()
 	ip rule del fwmark 1104 >/dev/null 2>&1
 	ip route flush table 981 >/dev/null 2>&1
 	ip -6 route flush table 981 >/dev/null 2>&1
-	iptables -t mangle -D PREROUTING -j SMARTDNS_LITE >/dev/null 2>&1
-	iptables -t mangle -F SMARTDNS_LITE >/dev/null 2>&1
-	iptables -t mangle -X SMARTDNS_LITE >/dev/null 2>&1
-	ip6tables -t mangle -D PREROUTING -j SMARTDNS_LITE >/dev/null 2>&1
-	ip6tables -t mangle -F SMARTDNS_LITE >/dev/null 2>&1
-	ip6tables -t mangle -X SMARTDNS_LITE >/dev/null 2>&1
 	nft delete table ip smartdns_lite >/dev/null 2>&1
 	nft delete table ip6 smartdns_lite >/dev/null 2>&1
-	ipset flush "${IPSET4}" >/dev/null 2>&1
-	ipset destroy "${IPSET4}" >/dev/null 2>&1
-	ipset flush "${IPSET6}" >/dev/null 2>&1
-	ipset destroy "${IPSET6}" >/dev/null 2>&1
 }
 
 clear_rules()
@@ -317,20 +284,11 @@ load_domain_rules()
 		config_get tproxy_server_port "$section" "tproxy_server_port" ""
 
 		if [ -n "$tproxy_server_port" ]; then
-			if command -v nft >/dev/null 2>&1; then
-				conf_append "nftset" "#4:ip#smartdns_lite#ipv4"
-				conf_append "nftset" "#6:ip6#smartdns_lite#ipv6"
-				setup_tproxy_rules "$tproxy_server_port" "nftable"
-			else
-				conf_append "ipset" "#4:${IPSET4}"
-				conf_append "ipset" "#6:${IPSET6}"
-				setup_tproxy_rules "$tproxy_server_port" "iptable"
-			fi
+			conf_append "nftset" "#4:ip#smartdns_lite#ipv4"
+			conf_append "nftset" "#6:ip6#smartdns_lite#ipv6"
+			setup_tproxy_rules "$tproxy_server_port"
 		fi
 	else
-		config_get rules_ipset_name "$section" "rules_ipset_name" ""
-		[ -z "$rules_ipset_name" ] || conf_append "ipset" "$rules_ipset_name"
-
 		config_get rules_nftset_name "$section" "rules_nftset_name" ""
 		[ -z "$rules_nftset_name" ] || conf_append "nftset" "$rules_nftset_name"
 	fi

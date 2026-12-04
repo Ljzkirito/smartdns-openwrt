@@ -389,18 +389,6 @@ msgstr "使用内置 IP 规则"
 msgid "Use internal IP rules to forward data to TPROXY service when the domain matches, avoiding the need to configure IP rules."
 msgstr "域名匹配时使用内置 IP 规则将数据转发至 TPROXY 服务，无需另行配置 IP 规则。"
 
-#: index.ut:472
-msgid "IPset Name"
-msgstr "IPset 名称"
-
-#: index.ut:472
-msgid "IPset name."
-msgstr "IPset 名称。"
-
-#: index.ut:481
-msgid "ipset name format error, format: [#[4|6]:]ipsetname"
-msgstr "IPset 名称格式错误，格式：[#[4|6]:]ipsetname"
-
 #: index.ut:488
 msgid "NFTset Name"
 msgstr "NFTset 名称"

@@ -422,15 +422,6 @@
 				<div class="cbi-value-description">{{ _('Use internal IP rules to forward data to TPROXY service when the domain matches, avoiding the need to configure IP rules.') }}</div>
 			</div>
 
-			<div class="cbi-value" data-field="rules_ipset_name">
-				<label class="cbi-value-title">{{ _('IPset Name') }}</label>
-				<div class="cbi-value-field">
-					<input type="text" name="rules_ipset_name" value="{{ attr('rules_ipset_name') }}" />
-					{{ err('rules_ipset_name') }}
-				</div>
-				<div class="cbi-value-description">{{ _('IPset name.') }}</div>
-			</div>
-
 			<div class="cbi-value" data-field="rules_nftset_name">
 				<label class="cbi-value-title">{{ _('NFTset Name') }}</label>
 				<div class="cbi-value-field">
@@ -656,7 +647,6 @@
 		show('ui_log_max_age', ui && ui.checked);
 		show('cache_file', persist && persist.checked);
 		show('tproxy_server_port', internal && internal.checked);
-		show('rules_ipset_name', !internal || !internal.checked);
 		show('rules_nftset_name', !internal || !internal.checked);
 		show('log_size', logMode == 'file');
 		show('log_num', logMode == 'file');

@@ -1,0 +1,693 @@
+{#
+	SmartDNS Lite configuration page, rendered entirely with ucode.
+	The accompanying controller handles save, upload, status and restart.
+-#}
+
+{%
+	const V = form ?? {};
+	const E = errors ?? {};
+
+	function esc(value) {
+		return entityencode(value == null ? '' : `${value}`);
+	}
+
+	function val(key, fallback) {
+		return V[key] ?? fallback ?? '';
+	}
+
+	function attr(key, fallback) {
+		return esc(val(key, fallback));
+	}
+
+	function checked(key, fallback) {
+		return `${val(key, fallback)}` == '1' ? ' checked' : '';
+	}
+
+	function selected(key, value, fallback) {
+		return `${val(key, fallback)}` == `${value}` ? ' selected' : '';
+	}
+
+	function err(key) {
+		return E[key] ? `<span class="cbi-value-error">${esc(E[key])}</span>` : '';
+	}
+
+	function dyn(key) {
+		let items = V[key] ?? [];
+
+		if (type(items) != 'array')
+			items = [`${items}`];
+
+		if (length(items) == 0)
+			items = [''];
+
+		let html = `<div class="dynamic-list" data-name="${esc(key)}">`;
+
+		for (let item in items) {
+			html += `<div class="dynamic-row">` +
+				`<input type="text" name="${esc(key)}[]" value="${esc(item)}" />` +
+				`<button type="button" class="btn cbi-button" onclick="dynRemove(this)" title="${esc(_('Remove'))}">×</button>` +
+				`</div>`;
+		}
+
+		html += `<div class="dynamic-row" data-template="1" style="display:none">` +
+			`<input type="text" name="${esc(key)}[]" value="" />` +
+			`<button type="button" class="btn cbi-button" onclick="dynRemove(this)" title="${esc(_('Remove'))}">×</button>` +
+			`</div>`;
+		html += `<button type="button" class="btn cbi-button cbi-button-add" onclick="dynAdd(this)">${esc(_('Add'))}</button>`;
+		html += `</div>`;
+
+		return html;
+	}
+-%}
+
+{% include('header') %}
+
+<form method="post" enctype="multipart/form-data" action="{{ dispatcher.build_url('admin/services/smartdns-lite/save') }}">
+<input type="hidden" name="token" value="{{ ctx.authtoken }}" />
+
+<div class="cbi-map">
+	<h2 name="content">{{ _('SmartDNS Lite') }}</h2>
+	<div class="cbi-map-description">{{ _('A local SmartDNS server for lite users.') }}</div>
+
+	{% if (notice): %}
+		<div class="alert-message">{{ esc(notice) }}</div>
+	{% endif %}
+
+	<fieldset class="cbi-section">
+		<legend>{{ _('Service Status') }}</legend>
+		<div id="smartdns-lite-status">{{ _('Collecting data ...') }}</div>
+	</fieldset>
+
+	<div class="cbi-section">
+		<ul class="cbi-tabbar">
+			<li><button type="button" class="btn cbi-button" data-tab-button="settings" onclick="showTab('settings')">{{ _('Basic Settings') }}</button></li>
+			<li><button type="button" class="btn cbi-button" data-tab-button="advanced" onclick="showTab('advanced')">{{ _('Advanced Settings') }}</button></li>
+			<li><button type="button" class="btn cbi-button" data-tab-button="parental" onclick="showTab('parental')">{{ _('Parental Control Settings') }}</button></li>
+			<li><button type="button" class="btn cbi-button" data-tab-button="rules" onclick="showTab('rules')">{{ _('Domain Rules Settings') }}</button></li>
+			<li><button type="button" class="btn cbi-button" data-tab-button="cloudflare" onclick="showTab('cloudflare')">{{ _('CloudFlare CDN IP Settings') }}</button></li>
+			<li><button type="button" class="btn cbi-button" data-tab-button="custom" onclick="showTab('custom')">{{ _('Custom Settings') }}</button></li>
+		</ul>
+
+		<div data-tab-panel="settings" class="cbi-section">
+			<div class="cbi-value" data-field="enabled">
+				<label class="cbi-value-title">{{ _('Enable') }}</label>
+				<div class="cbi-value-field">
+					<input type="checkbox" name="enabled" value="1"{{ checked('enabled', '0') }} />
+					{{ err('enabled') }}
+				</div>
+				<div class="cbi-value-description">{{ _('Enable or disable smartdns server') }}</div>
+			</div>
+
+			<div class="cbi-value" data-field="servers">
+				<label class="cbi-value-title">{{ _('Upstream Server') }}</label>
+				<div class="cbi-value-field">{{ dyn('servers') }}{{ err('servers') }}</div>
+				<div class="cbi-value-description">{{ _('Upstream servers, format: [udp://|tcp://|tls://|https://|quic://|h3://][ip] [options].') }}</div>
+			</div>
+
+			<div class="cbi-value" data-field="ad_block_file">
+				<label class="cbi-value-title">{{ _('AD Block Domain List File') }}</label>
+				<div class="cbi-value-field">
+					<input type="text" name="ad_block_file" value="{{ attr('ad_block_file') }}" />
+					<input type="file" name="ad_block_file_upload" />
+					{{ err('ad_block_file') }}
+				</div>
+				<div class="cbi-value-description">{{ _('Set the file for blocking ad domain names.') }}</div>
+			</div>
+
+			<div class="cbi-value" data-field="server_mode">
+				<label class="cbi-value-title">{{ _('DNS Server Mode') }}</label>
+				<div class="cbi-value-field">
+					<select name="server_mode">
+						<option value="main"{{ selected('server_mode', 'main', 'main') }}>{{ _('Main DNS Server') }}</option>
+						<option value="upstream"{{ selected('server_mode', 'upstream', 'main') }}>{{ _('Upstream DNS Server') }}</option>
+						<option value="dnsmasq_upstream"{{ selected('server_mode', 'dnsmasq_upstream', 'main') }}>{{ _('Dnsmasq Upstream Server') }}</option>
+					</select>
+					{{ err('server_mode') }}
+				</div>
+				<div class="cbi-value-description">{{ _('Smartdns server mode.') }}</div>
+			</div>
+
+			<div class="cbi-value" data-field="port">
+				<label class="cbi-value-title">{{ _('DNS Server Port') }}</label>
+				<div class="cbi-value-field">
+					<input type="text" name="port" value="{{ attr('port', '6053') }}" placeholder="6053" />
+					{{ err('port') }}
+				</div>
+				<div class="cbi-value-description">{{ _('Smartdns server port.') }}</div>
+			</div>
+
+			{% if (has_ui || attr('ui') == '1'): %}
+				<div class="cbi-value" data-field="ui">
+					<label class="cbi-value-title">{{ _('Enable WebUI') }}</label>
+					<div class="cbi-value-field">
+						<input type="checkbox" name="ui" value="1"{{ checked('ui', '0') }} />
+						{{ err('ui') }}
+					</div>
+					<div class="cbi-value-description">{{ _('Enable or disable smartdns webui plugin.') }}</div>
+				</div>
+
+				<div class="cbi-value" data-field="ui_port">
+					<label class="cbi-value-title">{{ _('WebUI Port') }}</label>
+					<div class="cbi-value-field">
+						<input type="text" name="ui_port" value="{{ attr('ui_port', '6080') }}" placeholder="6080" />
+						{{ err('ui_port') }}
+					</div>
+					<div class="cbi-value-description">{{ _('WebUI server port.') }}</div>
+				</div>
+
+				<div class="cbi-value" data-field="ui_data_dir">
+					<label class="cbi-value-title">{{ _('WebUI Data Dir') }}</label>
+					<div class="cbi-value-field">
+						<input type="text" name="ui_data_dir" value="{{ attr('ui_data_dir', '/var/lib/smartdns-lite') }}" />
+						{{ err('ui_data_dir') }}
+					</div>
+					<div class="cbi-value-description">{{ _('Directory for storing the webui database.') }}</div>
+				</div>
+
+				<div class="cbi-value" data-field="ui_log_max_age">
+					<label class="cbi-value-title">{{ _('WebUI Log Retention') }}</label>
+					<div class="cbi-value-field">
+						<input type="text" name="ui_log_max_age" value="{{ attr('ui_log_max_age', '30') }}" placeholder="30" />
+						{{ err('ui_log_max_age') }}
+					</div>
+					<div class="cbi-value-description">{{ _('Number of days to retain webui logs.') }}</div>
+				</div>
+			{% endif %}
+		</div>
+
+		<div data-tab-panel="advanced" class="cbi-section" style="display:none">
+			<div class="cbi-value" data-field="speed_check_mode">
+				<label class="cbi-value-title">{{ _('Speed Check Mode') }}</label>
+				<div class="cbi-value-field">
+					<input type="text" name="speed_check_mode" value="{{ attr('speed_check_mode', 'tcp-syn:443,tcp-syn:80,ping') }}" placeholder="{{ _('default') }}" />
+					{{ err('speed_check_mode') }}
+				</div>
+				<div class="cbi-value-description">{{ _('Smartdns speed check mode.') }}</div>
+			</div>
+
+			<div class="cbi-value" data-field="response_mode">
+				<label class="cbi-value-title">{{ _('Response Mode') }}</label>
+				<div class="cbi-value-field">
+					<select name="response_mode">
+						<option value=""{{ selected('response_mode', '', 'first-ping') }}>{{ _('default') }}</option>
+						<option value="first-ping"{{ selected('response_mode', 'first-ping', 'first-ping') }}>{{ _('First Ping') }}</option>
+						<option value="fastest-ip"{{ selected('response_mode', 'fastest-ip', 'first-ping') }}>{{ _('Fastest IP') }}</option>
+						<option value="fastest-response"{{ selected('response_mode', 'fastest-response', 'first-ping') }}>{{ _('Fastest Response') }}</option>
+					</select>
+					{{ err('response_mode') }}
+				</div>
+				<div class="cbi-value-description">{{ _('Smartdns response mode, First Ping: return the first ping IP, Fastest IP: return the fastest IP, Fastest Response: return the fastest DNS response.') }}</div>
+			</div>
+
+			<div class="cbi-value" data-field="dualstack_ip_selection">
+				<label class="cbi-value-title">{{ _('Dual-stack IP Selection') }}</label>
+				<div class="cbi-value-field">
+					<input type="checkbox" name="dualstack_ip_selection" value="1"{{ checked('dualstack_ip_selection', '1') }} />
+					{{ err('dualstack_ip_selection') }}
+				</div>
+				<div class="cbi-value-description">{{ _('Enable IP selection between IPv4 and IPv6') }}</div>
+			</div>
+
+			<div class="cbi-value" data-field="prefetch_domain">
+				<label class="cbi-value-title">{{ _('Domain prefetch') }}</label>
+				<div class="cbi-value-field">
+					<input type="checkbox" name="prefetch_domain" value="1"{{ checked('prefetch_domain', '1') }} />
+					{{ err('prefetch_domain') }}
+				</div>
+				<div class="cbi-value-description">{{ _('Enable domain prefetch, accelerate domain response speed.') }}</div>
+			</div>
+
+			<div class="cbi-value" data-field="serve_expired">
+				<label class="cbi-value-title">{{ _('Serve expired') }}</label>
+				<div class="cbi-value-field">
+					<input type="checkbox" name="serve_expired" value="1"{{ checked('serve_expired', '1') }} />
+					{{ err('serve_expired') }}
+				</div>
+				<div class="cbi-value-description">{{ _('Attempts to serve old responses from cache with a TTL of 0 in the response without waiting for the actual resolution to finish.') }}</div>
+			</div>
+
+			<div class="cbi-value" data-field="cache_size">
+				<label class="cbi-value-title">{{ _('Cache Size') }}</label>
+				<div class="cbi-value-field">
+					<input type="text" name="cache_size" value="{{ attr('cache_size', '8000') }}" placeholder="8000" />
+					{{ err('cache_size') }}
+				</div>
+				<div class="cbi-value-description">{{ _('DNS domain result cache size') }}</div>
+			</div>
+
+			<div class="cbi-value" data-field="cache_persist">
+				<label class="cbi-value-title">{{ _('Cache Persist') }}</label>
+				<div class="cbi-value-field">
+					<input type="checkbox" name="cache_persist" value="1"{{ checked('cache_persist', '1') }} />
+					{{ err('cache_persist') }}
+				</div>
+				<div class="cbi-value-description">{{ _('Write cache to disk on exit and load on startup.') }}</div>
+			</div>
+
+			<div class="cbi-value" data-field="cache_file">
+				<label class="cbi-value-title">{{ _('Cache File') }}</label>
+				<div class="cbi-value-field">
+					<input type="text" name="cache_file" value="{{ attr('cache_file', '/etc/smartdns-lite/smartdns.cache') }}" />
+					{{ err('cache_file') }}
+				</div>
+				<div class="cbi-value-description">{{ _('Cache persist file path, used when cache persist is enabled.') }}</div>
+			</div>
+
+			<div class="cbi-value" data-field="resolve_local_hostnames">
+				<label class="cbi-value-title">{{ _('Resolve Local Hostnames') }}</label>
+				<div class="cbi-value-field">
+					<input type="checkbox" name="resolve_local_hostnames" value="1"{{ checked('resolve_local_hostnames', '1') }} />
+					{{ err('resolve_local_hostnames') }}
+				</div>
+				<div class="cbi-value-description">{{ _('Resolve local hostnames by reading Dnsmasq or odhcpd lease files.') }}</div>
+			</div>
+
+			<div class="cbi-value" data-field="mdns_lookup">
+				<label class="cbi-value-title">{{ _('mDNS Lookup') }}</label>
+				<div class="cbi-value-field">
+					<input type="checkbox" name="mdns_lookup" value="1"{{ checked('mdns_lookup', '1') }} />
+					{{ err('mdns_lookup') }}
+				</div>
+				<div class="cbi-value-description">{{ _('Resolve local network hostname via mDNS protocol.') }}</div>
+			</div>
+
+			<div class="cbi-value" data-field="force_aaaa_soa">
+				<label class="cbi-value-title">{{ _('Force AAAA SOA') }}</label>
+				<div class="cbi-value-field">
+					<input type="checkbox" name="force_aaaa_soa" value="1"{{ checked('force_aaaa_soa', '0') }} />
+					{{ err('force_aaaa_soa') }}
+				</div>
+				<div class="cbi-value-description">{{ _('Force AAAA SOA.') }}</div>
+			</div>
+
+			<div class="cbi-value" data-field="force_https_soa">
+				<label class="cbi-value-title">{{ _('Force HTTPS SOA') }}</label>
+				<div class="cbi-value-field">
+					<input type="checkbox" name="force_https_soa" value="1"{{ checked('force_https_soa', '1') }} />
+					{{ err('force_https_soa') }}
+				</div>
+				<div class="cbi-value-description">{{ _('Force HTTPS SOA.') }}</div>
+			</div>
+
+			<div class="cbi-value" data-field="rr_ttl">
+				<label class="cbi-value-title">{{ _('Domain TTL') }}</label>
+				<div class="cbi-value-field">
+					<input type="text" name="rr_ttl" value="{{ attr('rr_ttl') }}" />
+					{{ err('rr_ttl') }}
+				</div>
+				<div class="cbi-value-description">{{ _('TTL for all domain result.') }}</div>
+			</div>
+
+			<div class="cbi-value" data-field="rr_ttl_min">
+				<label class="cbi-value-title">{{ _('Domain TTL Min') }}</label>
+				<div class="cbi-value-field">
+					<input type="text" name="rr_ttl_min" value="{{ attr('rr_ttl_min', '600') }}" placeholder="600" />
+					{{ err('rr_ttl_min') }}
+				</div>
+				<div class="cbi-value-description">{{ _('Minimum TTL for all domain result.') }}</div>
+			</div>
+
+			<div class="cbi-value" data-field="rr_ttl_max">
+				<label class="cbi-value-title">{{ _('Domain TTL Max') }}</label>
+				<div class="cbi-value-field">
+					<input type="text" name="rr_ttl_max" value="{{ attr('rr_ttl_max') }}" />
+					{{ err('rr_ttl_max') }}
+				</div>
+				<div class="cbi-value-description">{{ _('Maximum TTL for all domain result.') }}</div>
+			</div>
+		</div>
+
+		<div data-tab-panel="parental" class="cbi-section" style="display:none">
+			<div class="cbi-value" data-field="pc_enabled">
+				<label class="cbi-value-title">{{ _('Enable') }}</label>
+				<div class="cbi-value-field">
+					<input type="checkbox" name="pc_enabled" value="1"{{ checked('pc_enabled', '0') }} />
+					{{ err('pc_enabled') }}
+				</div>
+				<div class="cbi-value-description">{{ _('Enable or disable parental control.') }}</div>
+			</div>
+
+			<div class="cbi-value" data-field="pc_client_addr">
+				<label class="cbi-value-title">{{ _('Client Address') }}</label>
+				<div class="cbi-value-field">{{ dyn('pc_client_addr') }}{{ err('pc_client_addr') }}</div>
+				<div class="cbi-value-description">{{ _('If a client address is specified, only that client will apply this rule. You can enter an IP address, such as 1.2.3.4, or a MAC address, such as aa:bb:cc:dd:ee:ff.') }}</div>
+			</div>
+
+			<div class="cbi-value" data-field="pc_client_addr_file">
+				<label class="cbi-value-title">{{ _('Client Address File') }}</label>
+				<div class="cbi-value-field">
+					<input type="text" name="pc_client_addr_file" value="{{ attr('pc_client_addr_file') }}" />
+					<input type="file" name="pc_client_addr_file_upload" />
+					{{ err('pc_client_addr_file') }}
+				</div>
+				<div class="cbi-value-description">{{ _('Client address list file, one IP address, CIDR or MAC address per line.') }}</div>
+			</div>
+
+			<div class="cbi-value" data-field="pc_servers">
+				<label class="cbi-value-title">{{ _('Parental Control Upstream Server') }}</label>
+				<div class="cbi-value-field">{{ dyn('pc_servers') }}{{ err('pc_servers') }}</div>
+				<div class="cbi-value-description">{{ _('Upstream server with parental control feature. If not specified, the default server will be used.') }}</div>
+			</div>
+
+			<div class="cbi-value" data-field="pc_block_file">
+				<label class="cbi-value-title">{{ _('Parental Control Domain File') }}</label>
+				<div class="cbi-value-field">
+					<input type="text" name="pc_block_file" value="{{ attr('pc_block_file') }}" />
+					<input type="file" name="pc_block_file_upload" />
+					{{ err('pc_block_file') }}
+				</div>
+				<div class="cbi-value-description">{{ _('Block Domain List File for Parental Control.') }}</div>
+			</div>
+		</div>
+
+		<div data-tab-panel="rules" class="cbi-section" style="display:none">
+			<div class="cbi-value" data-field="rules_enabled">
+				<label class="cbi-value-title">{{ _('Enable') }}</label>
+				<div class="cbi-value-field">
+					<input type="checkbox" name="rules_enabled" value="1"{{ checked('rules_enabled', '0') }} />
+					{{ err('rules_enabled') }}
+				</div>
+				<div class="cbi-value-description">{{ _('Enable or disable domain rules.') }}</div>
+			</div>
+
+			<div class="cbi-value" data-field="rules_domain_file">
+				<label class="cbi-value-title">{{ _('Domain List File') }}</label>
+				<div class="cbi-value-field">
+					<input type="text" name="rules_domain_file" value="{{ attr('rules_domain_file') }}" />
+					<input type="file" name="rules_domain_file_upload" />
+					{{ err('rules_domain_file') }}
+				</div>
+				<div class="cbi-value-description">{{ _('Upload domain list file for matching these rules, if not specified, the rules will be applied to all domains.') }}</div>
+			</div>
+
+			<div class="cbi-value" data-field="rules_servers">
+				<label class="cbi-value-title">{{ _('Upstream Server') }}</label>
+				<div class="cbi-value-field">{{ dyn('rules_servers') }}{{ err('rules_servers') }}</div>
+				<div class="cbi-value-description">{{ _('Upstream server for specific domain. If not specified, the default server will be used.') }}</div>
+			</div>
+
+			<div class="cbi-value" data-field="rules_speed_check_mode">
+				<label class="cbi-value-title">{{ _('Speed Check Mode') }}</label>
+				<div class="cbi-value-field">
+					<input type="text" name="rules_speed_check_mode" value="{{ attr('rules_speed_check_mode') }}" placeholder="{{ _('None') }}" />
+					{{ err('rules_speed_check_mode') }}
+				</div>
+				<div class="cbi-value-description">{{ _('Speed check mode for matching domains.') }}</div>
+			</div>
+
+			<div class="cbi-value" data-field="rules_force_aaaa_soa">
+				<label class="cbi-value-title">{{ _('Force AAAA SOA') }}</label>
+				<div class="cbi-value-field">
+					<input type="checkbox" name="rules_force_aaaa_soa" value="1"{{ checked('rules_force_aaaa_soa', '0') }} />
+					{{ err('rules_force_aaaa_soa') }}
+				</div>
+				<div class="cbi-value-description">{{ _('Force AAAA SOA.') }}</div>
+			</div>
+
+			<div class="cbi-value" data-field="rules_force_https_soa">
+				<label class="cbi-value-title">{{ _('Force HTTPS SOA') }}</label>
+				<div class="cbi-value-field">
+					<input type="checkbox" name="rules_force_https_soa" value="1"{{ checked('rules_force_https_soa', '1') }} />
+					{{ err('rules_force_https_soa') }}
+				</div>
+				<div class="cbi-value-description">{{ _('Force HTTPS SOA.') }}</div>
+			</div>
+
+			<div class="cbi-value" data-field="use_internal_rules">
+				<label class="cbi-value-title">{{ _('Use Internal IP Rules') }}</label>
+				<div class="cbi-value-field">
+					<input type="checkbox" name="use_internal_rules" value="1"{{ checked('use_internal_rules', '0') }} />
+					{{ err('use_internal_rules') }}
+				</div>
+				<div class="cbi-value-description">{{ _('Use internal IP rules to forward data to TPROXY service when the domain matches, avoiding the need to configure IP rules.') }}</div>
+			</div>
+
+			<div class="cbi-value" data-field="rules_ipset_name">
+				<label class="cbi-value-title">{{ _('IPset Name') }}</label>
+				<div class="cbi-value-field">
+					<input type="text" name="rules_ipset_name" value="{{ attr('rules_ipset_name') }}" />
+					{{ err('rules_ipset_name') }}
+				</div>
+				<div class="cbi-value-description">{{ _('IPset name.') }}</div>
+			</div>
+
+			<div class="cbi-value" data-field="rules_nftset_name">
+				<label class="cbi-value-title">{{ _('NFTset Name') }}</label>
+				<div class="cbi-value-field">
+					<input type="text" name="rules_nftset_name" value="{{ attr('rules_nftset_name') }}" />
+					{{ err('rules_nftset_name') }}
+				</div>
+				<div class="cbi-value-description">{{ _('NFTset name, format: [#[4|6]:[family#table#set]]') }}</div>
+			</div>
+
+			<div class="cbi-value" data-field="tproxy_server_port">
+				<label class="cbi-value-title">{{ _('TPROXY Server Port') }}</label>
+				<div class="cbi-value-field">
+					<input type="text" name="tproxy_server_port" value="{{ attr('tproxy_server_port') }}" />
+					{{ err('tproxy_server_port') }}
+				</div>
+				<div class="cbi-value-description">{{ _('TPROXY server port used for forwarding data requests, please make sure this port has enabled TPROXY service.') }}</div>
+			</div>
+		</div>
+
+		<div data-tab-panel="cloudflare" class="cbi-section" style="display:none">
+			<div class="cbi-value" data-field="cloudflare_enabled">
+				<label class="cbi-value-title">{{ _('Enable') }}</label>
+				<div class="cbi-value-field">
+					<input type="checkbox" name="cloudflare_enabled" value="1"{{ checked('cloudflare_enabled', '0') }} />
+					{{ err('cloudflare_enabled') }}
+				</div>
+				<div class="cbi-value-description">{{ _('Enable or disable cloudflare cdn ip accelerating.') }}</div>
+			</div>
+
+			<div class="cbi-value" data-field="cloudflare_cdn_ip_file">
+				<label class="cbi-value-title">{{ _('CloudFlare CDN IP File') }}</label>
+				<div class="cbi-value-field">
+					<input type="text" name="cloudflare_cdn_ip_file" value="{{ attr('cloudflare_cdn_ip_file') }}" />
+					<input type="file" name="cloudflare_cdn_ip_file_upload" />
+					{{ err('cloudflare_cdn_ip_file') }}
+				</div>
+				<div class="cbi-value-description">{{ _('Upload CloudFlare cdn ip list file, please refer to https://www.cloudflare.com/ips') }}</div>
+			</div>
+
+			<div class="cbi-value" data-field="cloudflare_ip_alias">
+				<label class="cbi-value-title">{{ _('IP alias') }}</label>
+				<div class="cbi-value-field">{{ dyn('cloudflare_ip_alias') }}{{ err('cloudflare_ip_alias') }}</div>
+				<div class="cbi-value-description">{{ _('IP Address Mapping, mapping all CloudFlare CDN IPs to the specified IP, can be used to accelerate CloudFlare\'s CDN websites.') }}</div>
+			</div>
+		</div>
+
+		<div data-tab-panel="custom" class="cbi-section" style="display:none">
+			<div class="cbi-value" data-field="custom_conf">
+				<label class="cbi-value-title">{{ _('smartdns custom settings') }}</label>
+				<div class="cbi-value-field">
+					<textarea name="custom_conf" rows="20">{{ esc(val('custom_conf')) }}</textarea>
+					{{ err('custom_conf') }}
+				</div>
+			</div>
+
+			<div class="cbi-value" data-field="log_level">
+				<label class="cbi-value-title">{{ _('Log Level') }}</label>
+				<div class="cbi-value-field">
+					<select name="log_level">
+						<option value="debug"{{ selected('log_level', 'debug', 'off') }}>debug</option>
+						<option value="info"{{ selected('log_level', 'info', 'off') }}>info</option>
+						<option value="notice"{{ selected('log_level', 'notice', 'off') }}>notice</option>
+						<option value="warn"{{ selected('log_level', 'warn', 'off') }}>warn</option>
+						<option value="error"{{ selected('log_level', 'error', 'off') }}>error</option>
+						<option value="fatal"{{ selected('log_level', 'fatal', 'off') }}>fatal</option>
+						<option value="off"{{ selected('log_level', 'off', 'off') }}>off</option>
+					</select>
+					{{ err('log_level') }}
+				</div>
+			</div>
+
+			<div class="cbi-value" data-field="log_output_mode">
+				<label class="cbi-value-title">{{ _('Log Output Mode') }}</label>
+				<div class="cbi-value-field">
+					<select name="log_output_mode">
+						<option value="file"{{ selected('log_output_mode', 'file', 'syslog') }}>{{ _('file') }}</option>
+						<option value="syslog"{{ selected('log_output_mode', 'syslog', 'syslog') }}>{{ _('syslog') }}</option>
+					</select>
+					{{ err('log_output_mode') }}
+				</div>
+			</div>
+
+			<div class="cbi-value" data-field="log_size">
+				<label class="cbi-value-title">{{ _('Log Size') }}</label>
+				<div class="cbi-value-field">
+					<input type="text" name="log_size" value="{{ attr('log_size', '64K') }}" placeholder="{{ _('default') }}" />
+					{{ err('log_size') }}
+				</div>
+			</div>
+
+			<div class="cbi-value" data-field="log_num">
+				<label class="cbi-value-title">{{ _('Log Number') }}</label>
+				<div class="cbi-value-field">
+					<input type="text" name="log_num" value="{{ attr('log_num', '1') }}" placeholder="{{ _('default') }}" />
+					{{ err('log_num') }}
+				</div>
+			</div>
+
+			<div class="cbi-value" data-field="log_file">
+				<label class="cbi-value-title">{{ _('Log File') }}</label>
+				<div class="cbi-value-field">
+					<input type="text" name="log_file" value="{{ attr('log_file') }}" placeholder="/var/log/smartdns/smartdns.log" />
+					{{ err('log_file') }}
+				</div>
+			</div>
+
+			<div class="cbi-value" data-field="enable_audit_log">
+				<label class="cbi-value-title">{{ _('Enable Audit Log') }}</label>
+				<div class="cbi-value-field">
+					<input type="checkbox" name="enable_audit_log" value="1"{{ checked('enable_audit_log', '0') }} />
+					{{ err('enable_audit_log') }}
+				</div>
+			</div>
+
+			<div class="cbi-value" data-field="audit_log_output_mode">
+				<label class="cbi-value-title">{{ _('Audit Log Output Mode') }}</label>
+				<div class="cbi-value-field">
+					<select name="audit_log_output_mode">
+						<option value="file"{{ selected('audit_log_output_mode', 'file', 'file') }}>{{ _('file') }}</option>
+						<option value="syslog"{{ selected('audit_log_output_mode', 'syslog', 'file') }}>{{ _('syslog') }}</option>
+					</select>
+					{{ err('audit_log_output_mode') }}
+				</div>
+			</div>
+
+			<div class="cbi-value" data-field="audit_log_size">
+				<label class="cbi-value-title">{{ _('Audit Log Size') }}</label>
+				<div class="cbi-value-field">
+					<input type="text" name="audit_log_size" value="{{ attr('audit_log_size', '64K') }}" placeholder="{{ _('default') }}" />
+					{{ err('audit_log_size') }}
+				</div>
+			</div>
+
+			<div class="cbi-value" data-field="audit_log_num">
+				<label class="cbi-value-title">{{ _('Audit Log Number') }}</label>
+				<div class="cbi-value-field">
+					<input type="text" name="audit_log_num" value="{{ attr('audit_log_num', '1') }}" placeholder="{{ _('default') }}" />
+					{{ err('audit_log_num') }}
+				</div>
+			</div>
+
+			<div class="cbi-value" data-field="audit_log_file">
+				<label class="cbi-value-title">{{ _('Audit Log File') }}</label>
+				<div class="cbi-value-field">
+					<input type="text" name="audit_log_file" value="{{ attr('audit_log_file') }}" placeholder="/var/log/smartdns/smartdns-audit.log" />
+					{{ err('audit_log_file') }}
+				</div>
+			</div>
+
+			<div class="cbi-value">
+				<label class="cbi-value-title">{{ _('SmartDNS official website') }}</label>
+				<div class="cbi-value-field">
+					<a class="btn cbi-button" href="https://pymumu.github.io/smartdns" target="_blank" rel="noopener">{{ _('open website') }}</a>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<div class="cbi-page-actions">
+		<button class="btn cbi-button cbi-button-apply" type="submit">{{ _('Save') }}</button>
+		<button class="btn cbi-button" type="submit" formaction="{{ dispatcher.build_url('admin/services/smartdns-lite/restart') }}">{{ _('Restart Service') }}</button>
+	</div>
+</div>
+</form>
+
+<script>
+	function showTab(name) {
+		document.querySelectorAll('[data-tab-panel]').forEach(function(panel) {
+			panel.style.display = panel.getAttribute('data-tab-panel') == name ? '' : 'none';
+		});
+		document.querySelectorAll('[data-tab-button]').forEach(function(button) {
+			button.className = button.getAttribute('data-tab-button') == name
+				? 'btn cbi-button cbi-button-active'
+				: 'btn cbi-button';
+		});
+	}
+
+	function dynAdd(button) {
+		var list = button.closest('.dynamic-list');
+		var template = list.querySelector('[data-template]');
+		var row = template.cloneNode(true);
+
+		row.removeAttribute('data-template');
+		row.style.display = '';
+		list.insertBefore(row, button);
+	}
+
+	function dynRemove(button) {
+		var row = button.parentNode;
+		var list = row.closest('.dynamic-list');
+		var rows = list.querySelectorAll('.dynamic-row:not([data-template])');
+
+		if (rows.length > 1)
+			row.remove();
+		else
+			row.querySelector('input').value = '';
+	}
+
+	function fieldValue(name) {
+		var field = document.querySelector('[name="' + name + '"]');
+
+		return field ? field.value : '';
+	}
+
+	function applyDeps() {
+		function show(name, visible) {
+			var row = document.querySelector('[data-field="' + name + '"]');
+
+			if (row)
+				row.style.display = visible ? '' : 'none';
+		}
+
+		var mode = fieldValue('server_mode');
+		var internal = document.querySelector('[name="use_internal_rules"]');
+		var ui = document.querySelector('[name="ui"]');
+		var persist = document.querySelector('[name="cache_persist"]');
+		var audit = document.querySelector('[name="enable_audit_log"]');
+		var logMode = fieldValue('log_output_mode');
+
+		show('port', mode != 'main');
+		show('ui_port', ui && ui.checked);
+		show('ui_data_dir', ui && ui.checked);
+		show('ui_log_max_age', ui && ui.checked);
+		show('cache_file', persist && persist.checked);
+		show('tproxy_server_port', internal && internal.checked);
+		show('rules_ipset_name', !internal || !internal.checked);
+		show('rules_nftset_name', !internal || !internal.checked);
+		show('log_size', logMode == 'file');
+		show('log_num', logMode == 'file');
+		show('log_file', logMode == 'file');
+		show('audit_log_output_mode', audit && audit.checked);
+		show('audit_log_size', audit && audit.checked && fieldValue('audit_log_output_mode') == 'file');
+		show('audit_log_num', audit && audit.checked && fieldValue('audit_log_output_mode') == 'file');
+		show('audit_log_file', audit && audit.checked && fieldValue('audit_log_output_mode') == 'file');
+	}
+
+	(function() {
+		showTab('settings');
+		applyDeps();
+
+		document.querySelectorAll('input, select').forEach(function(field) {
+			field.addEventListener('change', applyDeps);
+		});
+
+		var status = document.getElementById('smartdns-lite-status');
+		var url = '{{ dispatcher.build_url('admin/services/smartdns-lite/status') }}';
+
+		function refreshStatus() {
+			fetch(url, { credentials: 'same-origin' })
+				.then(function(response) { return response.text(); })
+				.then(function(html) { status.innerHTML = html; })
+				.catch(function() {});
+		}
+
+		refreshStatus();
+		setInterval(refreshStatus, 5000);
+	})();
+</script>
+
+{% include('footer') %}

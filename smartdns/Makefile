@@ -34,8 +34,6 @@ PKG_LICENSE_FILES:=LICENSE
 
 include $(INCLUDE_DIR)/package.mk
 
-TAR_CMD:=$(HOST_TAR) -C $(PKG_BUILD_DIR) $(TAR_OPTIONS)
-
 # The prebuilt binary imports OPENSSL_3.2.0 / OPENSSL_3.3.0 versioned symbols,
 # so it can only use the system OpenSSL when that is >= 3.3 (currently the
 # main/SNAPSHOT tree ships 3.5.x). 23.05 (3.0.19) and 24.10 (3.0.22) still
@@ -60,32 +58,8 @@ define Package/smartdns-core
 endef
 
 define Package/smartdns-core/description
-The smartdns binary only. Install smartdns-conf for the default configuration
-and init script, or smartdns-lite-conf for the smartdns-lite configuration.
-endef
-
-define Package/smartdns-conf
-  SECTION:=net
-  CATEGORY:=Network
-  SUBMENU:=IP Addresses and Names
-  URL:=https://www.github.com/pymumu/smartdns/
-  TITLE:=smartdns default configuration
-  DEPENDS:=+smartdns-core
-endef
-
-define Package/smartdns-conf/description
-Init script, UCI configuration and example configuration files for smartdns.
-Required by the luci-app-smartdns package.
-endef
-
-define Package/smartdns-conf/conffiles
-/etc/config/smartdns
-/etc/smartdns/address.conf
-/etc/smartdns/blacklist-ip.conf
-/etc/smartdns/custom.conf
-/etc/smartdns/domain-block.list
-/etc/smartdns/domain-forwarding.list
-/etc/smartdns/smartdns.conf
+The smartdns binary only. Install smartdns-lite-conf and luci-app-smartdns-lite
+for the lite configuration and its LuCI page.
 endef
 
 define Package/smartdns-lite-conf
@@ -99,8 +73,7 @@ endef
 
 define Package/smartdns-lite-conf/description
 Standalone init script, UCI configuration and configuration files required by the
-smartdns-lite LuCI page. smartdns-lite runs its own smartdns instance and does
-not depend on smartdns-conf.
+smartdns-lite LuCI page. smartdns-lite runs its own smartdns instance.
 endef
 
 define Package/smartdns-lite-conf/conffiles
@@ -143,23 +116,13 @@ define Package/smartdns-core/install
 	$(INSTALL_BIN) $(PKG_BUILD_DIR)/tmp/smartdns-openwrt/root/usr/sbin/smartdns $(1)/usr/sbin/
 endef
 
-define Package/smartdns-conf/install
-	$(INSTALL_DIR) $(1)/etc/init.d
-	$(INSTALL_BIN) $(CURDIR)/files/init.d/smartdns $(1)/etc/init.d/
-	$(INSTALL_DIR) $(1)/etc/config
-	$(INSTALL_CONF) $(CURDIR)/files/config/smartdns $(1)/etc/config/
-	$(INSTALL_DIR) $(1)/etc/smartdns/{conf.d,data,domain-set,ip-set,download}
-	$(INSTALL_CONF) $(CURDIR)/files/smartdns/*.conf $(1)/etc/smartdns/
-	$(INSTALL_CONF) $(CURDIR)/files/smartdns/*.list $(1)/etc/smartdns/
-endef
-
 define Package/smartdns-lite-conf/install
 	$(INSTALL_DIR) $(1)/etc/init.d
 	$(INSTALL_BIN) $(CURDIR)/files/init.d/smartdns-lite $(1)/etc/init.d/
 	$(INSTALL_DIR) $(1)/etc/config
 	$(INSTALL_CONF) $(CURDIR)/files/config/smartdns-lite $(1)/etc/config/
 	$(INSTALL_DIR) $(1)/etc/smartdns-lite/{domain-set,ip-set}
-	$(INSTALL_CONF) $(CURDIR)/files/smartdns/custom.conf $(1)/etc/smartdns-lite/
+	$(INSTALL_CONF) $(CURDIR)/files/smartdns-lite/custom.conf $(1)/etc/smartdns-lite/
 endef
 
 define Package/smartdns-openssl3/install
@@ -176,7 +139,6 @@ define Package/smartdns-ui/install
 endef
 
 $(eval $(call BuildPackage,smartdns-core))
-$(eval $(call BuildPackage,smartdns-conf))
 $(eval $(call BuildPackage,smartdns-lite-conf))
 $(eval $(call BuildPackage,smartdns-ui))
 $(eval $(call BuildPackage,smartdns-openssl3))

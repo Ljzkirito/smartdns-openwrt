@@ -1,13 +1,41 @@
 {
 	"admin/services/smartdns-lite": {
 		"title": "SmartDNS Lite",
+		"order": 60,
 		"action": {
-			"type": "view",
-			"path": "smartdns-lite/smartdns-lite"
+			"type": "function",
+			"module": "luci.controller.smartdns_lite",
+			"function": "index"
 		},
 		"depends": {
 			"acl": [ "luci-app-smartdns-lite" ],
 			"uci": { "smartdns-lite": true }
+		}
+	},
+
+	"admin/services/smartdns-lite/save": {
+		"post": true,
+		"action": {
+			"type": "function",
+			"module": "luci.controller.smartdns_lite",
+			"function": "save"
+		}
+	},
+
+	"admin/services/smartdns-lite/restart": {
+		"post": true,
+		"action": {
+			"type": "function",
+			"module": "luci.controller.smartdns_lite",
+			"function": "restart"
+		}
+	},
+
+	"admin/services/smartdns-lite/status": {
+		"action": {
+			"type": "function",
+			"module": "luci.controller.smartdns_lite",
+			"function": "status"
 		}
 	}
 }

@@ -7,18 +7,18 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=smartdns
-PKG_VERSION:=48.5.4
+PKG_VERSION:=48.5.7
 PKG_RELEASE:=5
 
 ifeq ($(ARCH),aarch64)
   PKG_ARCH:=aarch64
-  PKG_HASH:=39a893bbf081c7916b9c45504ff3c64fe89fd3e3086801f1f9d0c93fc94b468e
+  PKG_HASH:=9cf4d7ded9d2f5b0d1bc9901014e22cb50d9e6b0be5db94ecd2cf012f9fe1548
 else ifeq ($(ARCH),x86_64)
   PKG_ARCH:=x86_64
-  PKG_HASH:=89f3a0378cf4e5588acf4a967ce887180ee8dfe01ee0138d5aa2ca9ea02ddf51
+  PKG_HASH:=92c48e97c00101542e1be78fd89fe24f3ce683789dec17902ac80c4101b1569b
 else ifeq ($(ARCH),arm)
   PKG_ARCH:=armv7
-  PKG_HASH:=0509a8e8ddd2567faa8a402e0381aa399224183629d62f5d789efc4035acab7a
+  PKG_HASH:=fa4c5500383328f4d3913d16deee733f9ed08b996a247857045e239182742781
 # Set the default value to make OpenWrt Package Checker happy
 else
   PKG_SOURCE:=dummy

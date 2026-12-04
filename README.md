@@ -1,16 +1,16 @@
 # smartdns-openwrt
 
-面向 **OpenWrt 21.02** 分支的 smartdns 打包仓库，包含 smartdns 核心、默认/精简配置、Web 面板及 LuCI 应用。
+面向 **OpenWrt 21.02–23.05**（21.02 / 22.03 / 23.05）分支的 smartdns 打包仓库，包含 smartdns 核心、默认/精简配置、Web 面板及 LuCI 应用。
 核心、配置、Web 面板、LuCI 页面拆分为独立软件包，可分别安装、升级。
 
 ## 包结构
 
 | 软件包 | 内容 | 依赖 |
 | --- | --- | --- |
-| `smartdns-core` | 主程序 `/usr/sbin/smartdns`（仅二进制） | `libc`、`libpthread`、`zlib`；系统 OpenSSL < 3.3 时加 `smartdns-openssl3`，≥ 3.3 时加 `libopenssl` |
+| `smartdns-core` | 主程序 `/usr/sbin/smartdns`（仅二进制） | `libc`、`libpthread`、`zlib`、`smartdns-openssl3`（默认安装） |
 | `smartdns-conf` | 完整版 init 脚本 `/etc/init.d/smartdns`、`/etc/config/smartdns`、`/etc/smartdns/` 默认配置与示例 | `smartdns-core` |
 | `smartdns-lite-conf` | 精简版独立 init 脚本 `/etc/init.d/smartdns-lite`、`/etc/config/smartdns-lite`、`/etc/smartdns-lite/custom.conf` 与 `domain-set`/`ip-set` 目录 | `smartdns-core` |
-| `smartdns-openssl3` | OpenSSL 3 运行库：`/usr/lib/smartdns/libssl.so.3`、`libcrypto.so.3`（隐藏包，系统 OpenSSL < 3.3 时安装） | `libc` |
+| `smartdns-openssl3` | OpenSSL 3 运行库：`/usr/lib/smartdns/libssl.so.3`、`libcrypto.so.3`（隐藏包，默认随 `smartdns-core` 安装） | `libc` |
 | `smartdns-ui` | Web 面板：`/usr/lib/smartdns_ui.so` 与 `/usr/share/smartdns/wwwroot` | `smartdns-core` |
 | `luci-app-smartdns` | 完整版 LuCI 页面（JS、中文翻译、菜单、ACL） | `smartdns-core`、`smartdns-conf`，可选 `smartdns-ui` |
 | `luci-app-smartdns-lite` | 精简版 LuCI 页面（JS、中文翻译、菜单、ACL） | `smartdns-core`、`smartdns-lite-conf`，可选 `smartdns-ui` |
@@ -92,10 +92,10 @@ server 119.29.29.29 -bootstrap-dns
 - 精简版使用独立的 `/etc/smartdns-lite/` 目录：自定义配置页读写 `/etc/smartdns-lite/custom.conf`，上传目录为 `/etc/smartdns-lite/{domain-set,ip-set}`，缓存文件默认 `/etc/smartdns-lite/smartdns.cache`，与完整版的 `/etc/smartdns/` 完全分离。运行配置也分开（完整版 `/var/etc/smartdns/smartdns.conf`，精简版 `/var/etc/smartdns/smartdns-lite.conf`）。
 - 自定义设置页在 `custom.conf` 编辑框下方提供日志与审计选项（与完整版同名同义）：`log_level`、`log_output_mode`、`log_size`、`log_num`、`log_file`，以及 `enable_audit_log`、`audit_log_output_mode`、`audit_log_size`、`audit_log_num`、`audit_log_file`。精简版默认 `log_level=off`、`log_output_mode=syslog`、审计关闭，其余默认值与完整版相同（文件模式 `64K` × `1`）；即默认不记录日志，需要排查问题时再调高级别。
 
-## 兼容性（OpenWrt 21.02）
+## 兼容性（OpenWrt 21.02–23.05）
 
-- **LuCI 接口**：已对照 `openwrt/luci` 的 `openwrt-21.02` 分支逐项确认，页面使用的 `poll`（内置类与 `poll.add`）、`fs.stat/fs.trimmed/fs.exec`、`uci.get_first/unload/sections`、`ui.createHandlerFn`、`L.resolveDefault`、`form.Value`（含 `value()` 预设）、`form.FileUpload`（`root_directory`/`editable`）、`form.SectionValue`、`form.GridSection`、`form.DynamicList`、`form.TextValue`、`validation` 的 `port`/`uinteger`/`ipaddr`/`or()` 均可用，无需 ucode 或 23.05+ 才有的接口。
-- **前端语法**：页面使用 ES2020（可选链 `?.`、空值合并 `??`、`replaceChildren`、`String.prototype.includes`、`startsWith`），在 21.02 的 LuCI 中不做转译。请使用 Chrome/Edge 80+、Firefox 74+、Safari 13.1+；不支持 IE（按设计不再兼容旧标准）。
+- **LuCI 接口**：已对照 `openwrt/luci` 的 `openwrt-21.02` 分支逐项确认，页面使用的 `poll`（内置类与 `poll.add`）、`fs.stat/fs.trimmed/fs.exec`、`uci.get_first/unload/sections`、`ui.createHandlerFn`、`L.resolveDefault`、`form.Value`（含 `value()` 预设）、`form.FileUpload`（`root_directory`/`editable`）、`form.SectionValue`、`form.GridSection`、`form.DynamicList`、`form.TextValue`、`validation` 的 `port`/`uinteger`/`ipaddr`/`or()` 均可用，不依赖 ucode 或 23.05+ 才有的接口，因此同样适用于 21.02–23.05。
+- **前端语法**：页面使用 ES2020（可选链 `?.`、空值合并 `??`、`replaceChildren`、`String.prototype.includes`、`startsWith`），在 21.02–23.05 的 LuCI 中不做转译。请使用 Chrome/Edge 80+、Firefox 74+、Safari 13.1+；不支持 IE（按设计不再兼容旧标准）。
 - **Shell**：两个 init 脚本均为 POSIX sh（busybox ash），无 bash 语法；依赖 `iptables`/`ip6tables`，精简版的 TPROXY 规则在存在 `nft` 时优先使用 nftables，`ipset` 仅在使用 ipset 规则时需要；下载列表功能依赖 `wget`（HTTPS 链接需带 libustream 的 busybox wget 或 wget-ssl）。
 - **构建**：`rules.mk` 强制使用 bash，Makefile 中的花括号展开安全；两个 init 脚本均由 `smartdns-conf` / `smartdns-lite-conf` 以 `INSTALL_BIN` 安装为 0755，不依赖仓库检出时的文件权限位。
 
@@ -126,8 +126,8 @@ opkg upgrade smartdns-core smartdns-lite-conf luci-app-smartdns-lite
 
 本仓库直接使用 [PikuZheng/smartdns](https://github.com/PikuZheng/smartdns) 发布的 `smartdns_with_ui` 预构建包，其中已包含 **OpenSSL 3.5.9 (LTS)** 与 **smartdns-ui**。原因如下：
 
-- **OpenSSL 版本**：OpenWrt 21.02 / 22.03 自带的 OpenSSL 为 1.1.1，缺少 QUIC / HTTP3 所需的 TLS 接口，因此 **不支持 DoQ / DoH3**；预构建包内置 OpenSSL 3.5.9 LTS，从而补齐 DoQ / DoH3 支持。
-- **运行库安装策略**：预构建二进制导入了带 `OPENSSL_3.2.0` / `OPENSSL_3.3.0` 版本标记的符号，因此只有系统 OpenSSL ≥ 3.3 时才能直接复用系统库（目前仅 main/SNAPSHOT 的 3.5.x 满足）。21.02（1.1.1）、22.03（1.1.1）、23.05（3.0.19）、24.10（3.0.22）都由隐藏包 `smartdns-openssl3` 把两个库安装到 `/usr/lib/smartdns/`。init 脚本启动时设置 `LD_LIBRARY_PATH=/usr/lib/smartdns:/usr/lib:/lib`，因此两种情况都能正确加载。
+- **OpenSSL 版本**：OpenWrt 21.02 / 22.03 自带的 OpenSSL 为 1.1.1，缺少 QUIC / HTTP3 所需的 TLS 接口，因此 **不支持 DoQ / DoH3**；23.05 的 OpenSSL 3.0.x 也不满足预构建二进制的符号要求。预构建包内置 OpenSSL 3.5.9 LTS，从而补齐 DoQ / DoH3 支持。
+- **运行库安装策略**：预构建二进制导入了带 `OPENSSL_3.2.0` / `OPENSSL_3.3.0` 版本标记的符号，而 OpenWrt 21.02–23.05 均不含 OpenSSL 3.5（21.02 / 22.03 为 1.1.1，23.05 为 3.0.x）。因此不再判断系统 OpenSSL 版本，默认安装隐藏包 `smartdns-openssl3`，把两个库放到 `/usr/lib/smartdns/`。init 脚本启动时设置 `LD_LIBRARY_PATH=/usr/lib/smartdns:/usr/lib:/lib`，确保加载自带库。
 - **Rust 工具链**：`smartdns-ui` 由 Rust 编写，而 OpenWrt 21.02 的软件源中没有 Rust，无法在 21.02 上现场编译面板，只能使用预构建产物。
 
 只能覆盖官方提供预构建的架构：`aarch64`、`arm`（armv7）、`x86_64`。
@@ -140,7 +140,7 @@ opkg upgrade smartdns-core smartdns-lite-conf luci-app-smartdns-lite
 ## 构建
 
 ```sh
-# 在 OpenWrt 21.02 源码树中
+# 在 OpenWrt 21.02–23.05 源码树中
 ln -s /path/to/smartdns-openwrt/smartdns feeds/package/smartdns
 ln -s /path/to/smartdns-openwrt/luci-app-smartdns feeds/luci/applications/luci-app-smartdns
 ln -s /path/to/smartdns-openwrt/luci-app-smartdns-lite feeds/luci/applications/luci-app-smartdns-lite

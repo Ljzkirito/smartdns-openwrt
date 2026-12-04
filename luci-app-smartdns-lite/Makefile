@@ -6,7 +6,7 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=luci-app-smartdns-lite
 PKG_VERSION:=1.2025.47.2
-PKG_RELEASE:=5
+PKG_RELEASE:=6
 
 PKG_LICENSE:=GPL-3.0-or-later
 PKG_MAINTAINER:=Nick Peng <pymumu@gmail.com>
@@ -14,7 +14,7 @@ LUCI_PKGARCH:=all
 
 LUCI_TITLE:=LuCI for smartdns-lite (ucode)
 LUCI_DESCRIPTION:=Provides a ucode based LuCI configuration page for smartdns-lite
-LUCI_DEPENDS:=+luci-base +smartdns-core +smartdns-lite-conf \
+LUCI_DEPENDS:=+luci-base +smartdns-lite \
 	+PACKAGE_$(PKG_NAME)_INCLUDE_WebUI:smartdns-ui
 
 include $(INCLUDE_DIR)/package.mk

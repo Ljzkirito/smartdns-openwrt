@@ -8,7 +8,7 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=smartdns
 PKG_VERSION:=48.5.4
-PKG_RELEASE:=4
+PKG_RELEASE:=5
 
 ifeq ($(ARCH),aarch64)
   PKG_ARCH:=aarch64
@@ -35,48 +35,33 @@ PKG_LICENSE_FILES:=LICENSE
 include $(INCLUDE_DIR)/package.mk
 
 # The prebuilt binary imports OPENSSL_3.2.0 / OPENSSL_3.3.0 versioned symbols,
-# so it can only use the system OpenSSL when that is >= 3.3 (currently the
-# main/SNAPSHOT tree ships 3.5.x). 23.05 (3.0.19) and 24.10 (3.0.22) still
-# provide OpenSSL 3.0, therefore they keep the bundled runtime libraries.
+# so the system OpenSSL must be at least 3.5 to satisfy them. Older systems
+# (including 23.05 and 24.10 with OpenSSL 3.0) keep the bundled runtime.
 SMARTDNS_SYSTEM_OPENSSL:=$(shell sed -n 's/^PKG_VERSION:=\([0-9][0-9.]*\).*/\1/p' $(TOPDIR)/package/libs/openssl/Makefile 2>/dev/null | head -n1)
 SMARTDNS_OPENSSL_MAJOR:=$(word 1,$(subst ., ,$(SMARTDNS_SYSTEM_OPENSSL)))
 SMARTDNS_OPENSSL_MINOR:=$(word 2,$(subst ., ,$(SMARTDNS_SYSTEM_OPENSSL)))
-SMARTDNS_USE_SYSTEM_OPENSSL:=$(shell [ "$(SMARTDNS_OPENSSL_MAJOR)" = 3 ] && [ "$(SMARTDNS_OPENSSL_MINOR)" -ge 3 ] 2>/dev/null && echo 1)
+SMARTDNS_USE_SYSTEM_OPENSSL:=$(shell { [ "$(SMARTDNS_OPENSSL_MAJOR)" -gt 3 ] || { [ "$(SMARTDNS_OPENSSL_MAJOR)" = 3 ] && [ "$(SMARTDNS_OPENSSL_MINOR)" -ge 5 ]; }; } 2>/dev/null && echo 1)
 ifeq ($(SMARTDNS_USE_SYSTEM_OPENSSL),1)
   SMARTDNS_OPENSSL_DEP:=+libopenssl
 else
   SMARTDNS_OPENSSL_DEP:=+smartdns-openssl3
 endif
 
-define Package/smartdns-core
+define Package/smartdns-lite
   SECTION:=net
   CATEGORY:=Network
   SUBMENU:=IP Addresses and Names
   URL:=https://www.github.com/pymumu/smartdns/
-  TITLE:=smartdns server core
+  TITLE:=smartdns lite server
   DEPENDS:=@(aarch64||arm||x86_64) +libc +libpthread +zlib $(SMARTDNS_OPENSSL_DEP)
 endef
 
-define Package/smartdns-core/description
-The smartdns binary only. Install smartdns-lite-conf and luci-app-smartdns-lite
-for the lite configuration and its LuCI page.
+define Package/smartdns-lite/description
+The smartdns binary, standalone init script, UCI configuration and custom.conf
+for the lite setup. Install luci-app-smartdns-lite for the LuCI page.
 endef
 
-define Package/smartdns-lite-conf
-  SECTION:=net
-  CATEGORY:=Network
-  SUBMENU:=IP Addresses and Names
-  URL:=https://www.github.com/pymumu/smartdns/
-  TITLE:=smartdns-lite configuration
-  DEPENDS:=+smartdns-core
-endef
-
-define Package/smartdns-lite-conf/description
-Standalone init script, UCI configuration and configuration files required by the
-smartdns-lite LuCI page. smartdns-lite runs its own smartdns instance.
-endef
-
-define Package/smartdns-lite-conf/conffiles
+define Package/smartdns-lite/conffiles
 /etc/config/smartdns-lite
 /etc/smartdns-lite/custom.conf
 endef
@@ -87,7 +72,7 @@ define Package/smartdns-ui
   SUBMENU:=IP Addresses and Names
   URL:=https://www.github.com/pymumu/smartdns/
   TITLE:=smartdns dashboard
-  DEPENDS:=@(aarch64||arm||x86_64) +smartdns-core
+  DEPENDS:=@(aarch64||arm||x86_64) +smartdns-lite
 endef
 
 define Package/smartdns-ui/description
@@ -105,18 +90,15 @@ endef
 
 define Package/smartdns-openssl3/description
 Bundled libssl/libcrypto of OpenSSL 3 for the prebuilt smartdns binary.
-Installed when the system OpenSSL is older than 3.3.
+Installed when the system OpenSSL is older than 3.5.
 endef
 
 define Build/Compile
 endef
 
-define Package/smartdns-core/install
+define Package/smartdns-lite/install
 	$(INSTALL_DIR) $(1)/usr/sbin
 	$(INSTALL_BIN) $(PKG_BUILD_DIR)/tmp/smartdns-openwrt/root/usr/sbin/smartdns $(1)/usr/sbin/
-endef
-
-define Package/smartdns-lite-conf/install
 	$(INSTALL_DIR) $(1)/etc/init.d
 	$(INSTALL_BIN) $(CURDIR)/files/init.d/smartdns-lite $(1)/etc/init.d/
 	$(INSTALL_DIR) $(1)/etc/config
@@ -138,7 +120,6 @@ define Package/smartdns-ui/install
 	$(CP) $(PKG_BUILD_DIR)/tmp/smartdns-openwrt/root/usr/share/smartdns/wwwroot $(1)/usr/share/smartdns/
 endef
 
-$(eval $(call BuildPackage,smartdns-core))
-$(eval $(call BuildPackage,smartdns-lite-conf))
+$(eval $(call BuildPackage,smartdns-lite))
 $(eval $(call BuildPackage,smartdns-ui))
 $(eval $(call BuildPackage,smartdns-openssl3))

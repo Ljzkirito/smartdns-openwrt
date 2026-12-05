@@ -39,10 +39,41 @@ include $(INCLUDE_DIR)/package.mk
 
 TAR_CMD:=$(HOST_TAR) -C $(PKG_BUILD_DIR) $(TAR_OPTIONS)
 
-# The prebuilt binary requires OpenSSL 3.5 or newer. OpenWrt 24.10 only ships
-# OpenSSL 3.0.x, so the bundled runtime is installed by default and can be
-# turned off when the target system already provides OpenSSL >= 3.5
-# (see the PACKAGE_smartdns-lite_OPENSSL3 option below).
+# The prebuilt binary requires OpenSSL 3.5 or newer. Detect the version the
+# build tree ships by reading PKG_VERSION from package/libs/openssl/Makefile:
+# below 3.5 the bundled runtime is installed, otherwise the package depends on
+# the system libopenssl.
+#
+# The detection follows the tree, so 24.10 (OpenSSL 3.0.x) gets the bundled
+# runtime and a tree with 3.5+ does not. Override manually when needed:
+#   make package/smartdns/compile SMARTDNS_OPENSSL=bundled|system
+OPENSSL_MAKEFILE:=$(TOPDIR)/package/libs/openssl/Makefile
+SYS_OPENSSL_VERSION:=$(strip $(shell sed -n 's/^PKG_VERSION:=//p' \
+	$(OPENSSL_MAKEFILE) 2>/dev/null | head -n1))
+
+# Anything unexpected (missing file, unexpanded variable, pre-release suffix)
+# is treated as "unknown" and falls back to the bundled runtime.
+SMARTDNS_OPENSSL_BUNDLED:=$(shell \
+	if [ -z "$(SYS_OPENSSL_VERSION)" ] || \
+	   echo "$(SYS_OPENSSL_VERSION)" | grep -q '[^0-9.]'; then \
+		echo yes; \
+	elif [ "$$(printf '%s\n3.5\n' '$(SYS_OPENSSL_VERSION)' | sort -V | head -n1)" = "3.5" ]; then \
+		echo no; \
+	else \
+		echo yes; \
+	fi)
+
+ifeq ($(strip $(SMARTDNS_OPENSSL_BUNDLED)),)
+  $(warning smartdns: cannot read the system OpenSSL version from $(OPENSSL_MAKEFILE), installing the bundled runtime (override with SMARTDNS_OPENSSL=system))
+endif
+
+SMARTDNS_OPENSSL?=$(if $(filter yes,$(SMARTDNS_OPENSSL_BUNDLED)),bundled,system)
+
+ifeq ($(SMARTDNS_OPENSSL),bundled)
+  SMARTDNS_OPENSSL_DEPENDS:=+smartdns-openssl3
+else
+  SMARTDNS_OPENSSL_DEPENDS:=+libopenssl
+endif
 
 define Package/smartdns-lite
   SECTION:=net
@@ -51,24 +82,14 @@ define Package/smartdns-lite
   URL:=https://www.github.com/pymumu/smartdns/
   TITLE:=smartdns server with the smartdns-lite configuration
   DEPENDS:=@(aarch64||arm||x86_64) +libc +libpthread +zlib +firewall4 +kmod-nft-tproxy \
-	+PACKAGE_smartdns-lite_OPENSSL3:smartdns-openssl3
-endef
-
-define Package/smartdns-lite/config
-config PACKAGE_smartdns-lite_OPENSSL3
-	bool "Install the bundled OpenSSL 3 runtime"
-	default y
-	help
-	  The prebuilt binary needs OpenSSL 3.5 or newer. OpenWrt 24.10 ships
-	  OpenSSL 3.0.x, so the bundled runtime is required there. Disable this
-	  only when the target system provides OpenSSL 3.5 or newer.
+	$(SMARTDNS_OPENSSL_DEPENDS)
 endef
 
 define Package/smartdns-lite/description
 smartdns binary, the standalone /etc/init.d/smartdns-lite init script and the
 /etc/smartdns-lite configuration used by the luci-app-smartdns-lite page.
 The bundled OpenSSL 3 runtime is installed when the system OpenSSL is older
-than 3.5 (see the OPENSSL3 option above).
+than 3.5, otherwise libopenssl is used.
 endef
 
 define Package/smartdns-lite/conffiles

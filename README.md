@@ -146,6 +146,8 @@ opkg upgrade smartdns-lite smartdns-ui luci-app-smartdns-lite
 修改 `smartdns/Makefile` 中的 `PKG_VERSION`，并按架构更新 `PKG_HASH`（对应 release 资产 `smartdns_with_ui.1.2026.v<版本>.<架构>.tar.gz`）。
 三个软件包共用同一压缩包，版本与哈希只需维护一处。
 
+GitHub Actions 的 `Update smartdns` 工作流会自动完成这一步：抓取上游最新稳定版、下载三个架构的资产、校验内容并回写 `smartdns/Makefile`。它**只改 `smartdns/Makefile`**——版本号变化时把 `PKG_RELEASE` 重置为 1，仅 `PKG_HASH` 变化时递增 1，两者都没变则跳过提交。`luci-app-smartdns-lite` 的版本号不由工作流维护，需要时手工修改。
+
 ## 构建
 
 ```sh

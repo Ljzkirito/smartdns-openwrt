@@ -168,7 +168,14 @@ jobs:
             echo "${arch}=${sum}" >> "$GITHUB_OUTPUT"
           done
 
+      - name: Resolve build date
+        id: date
+        run: |
+          # LuCI 包的版本号就是构建日期，取 UTC 保证同一天多次运行结果一致
+          echo "today=$(date -u +%Y.%m.%d)" >> "$GITHUB_OUTPUT"
+
       - name: Update smartdns/Makefile
+        id: smartdns
         env:
           VERSION: ${{ steps.version.outputs.version }}
           HASH_AARCH64: ${{ steps.hash.outputs.aarch64 }}
@@ -186,6 +193,10 @@ jobs:
               "arm": os.environ["HASH_ARM"],
           }
 
+          for arch_name, value in hashes.items():
+              if not re.fullmatch(r"[0-9a-f]{64}", value or ""):
+                  raise SystemExit(f"{arch_name} 的 sha256 无效: {value!r}")
+
           path = "smartdns/Makefile"
           with open(path, encoding="utf-8", newline="") as fh:
               text = fh.read()
@@ -193,12 +204,56 @@ jobs:
           if "\r" in text:
               raise SystemExit("smartdns/Makefile 含 CRLF，拒绝修改")
 
+          lines = text.split("\n")
+
+          # 先扫描一遍拿到旧值，才能判断“只换了 hash”这类情况
+          arch = None
+          old_version = None
+          old_release = None
+          old_hashes = {}
+          for line in lines:
+              stripped = line.strip()
+              match = re.match(r"(?:else )?ifeq \(\$\(ARCH\),([A-Za-z0-9_]+)\)", stripped)
+              if match:
+                  arch = match.group(1)
+              elif stripped == "else" or stripped.startswith("endif"):
+                  arch = None
+
+              if stripped.startswith("PKG_VERSION:="):
+                  old_version = stripped.split(":=", 1)[1].strip()
+              elif stripped.startswith("PKG_RELEASE:="):
+                  old_release = stripped.split(":=", 1)[1].strip()
+              elif stripped.startswith("PKG_HASH:=") and arch in hashes:
+                  old_hashes[arch] = stripped.split(":=", 1)[1].strip()
+
+          if old_version is None:
+              raise SystemExit("未找到 PKG_VERSION 行")
+          if old_release is None:
+              raise SystemExit("未找到 PKG_RELEASE 行")
+
+          version_changed = old_version != version
+          hash_changed = any(old_hashes.get(a) != h for a, h in hashes.items())
+
+          # 版本号变了回退为 1；版本相同但 PKG_HASH 变了则递增 1
+          # （否则产出的 ipk 版本串不变，opkg 不会当成升级）；两者都没变才保持不变。
+          if version_changed:
+              new_release, release_action = "1", "reset"
+          elif hash_changed:
+              try:
+                  new_release = str(int(old_release) + 1)
+              except ValueError:
+                  new_release = "1"
+              release_action = "bump"
+          else:
+              new_release, release_action = old_release, "keep"
+
           arch = None
           version_done = False
+          release_done = False
           replaced = set()
           out = []
 
-          for line in text.split("\n"):
+          for line in lines:
               stripped = line.strip()
               match = re.match(r"(?:else )?ifeq \(\$\(ARCH\),([A-Za-z0-9_]+)\)", stripped)
               if match:
@@ -209,6 +264,9 @@ jobs:
               if stripped.startswith("PKG_VERSION:="):
                   line = f"PKG_VERSION:={version}"
                   version_done = True
+              elif stripped.startswith("PKG_RELEASE:="):
+                  line = f"PKG_RELEASE:={new_release}"
+                  release_done = True
               elif stripped.startswith("PKG_HASH:=") and arch in hashes:
                   indent = line[: len(line) - len(line.lstrip())]
                   line = f"{indent}PKG_HASH:={hashes[arch]}"
@@ -218,44 +276,138 @@ jobs:
 
           if not version_done:
               raise SystemExit("未找到 PKG_VERSION 行")
+          if not release_done:
+              raise SystemExit("未找到 PKG_RELEASE 行")
           if replaced != set(hashes):
               raise SystemExit(f"PKG_HASH 替换不完整: 已替换 {sorted(replaced)}")
 
           with open(path, "w", encoding="utf-8", newline="") as fh:
               fh.write("\n".join(out))
 
-          print(f"PKG_VERSION -> {version}")
+          print(f"PKG_VERSION: {old_version} -> {version}（变更: {version_changed}）")
+          print(f"PKG_HASH 变化: {hash_changed}")
+          if release_action == "reset":
+              print(f"PKG_RELEASE: {old_release} -> 1（版本号变化）")
+          elif release_action == "bump":
+              print(f"PKG_RELEASE: {old_release} -> {new_release}（仅 PKG_HASH 变化）")
+          else:
+              print(f"PKG_RELEASE 保持 {new_release}（版本与 PKG_HASH 均未变化）")
           for arch in ("aarch64", "x86_64", "arm"):
               print(f"PKG_HASH[{arch}] -> {hashes[arch]}")
+
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
+              fh.write("version_changed=%s\n" % ("true" if version_changed else "false"))
+              fh.write("hash_changed=%s\n" % ("true" if hash_changed else "false"))
+              fh.write("release_action=%s\n" % release_action)
+          PY
+
+      - name: Update luci-app-smartdns-lite/Makefile
+        env:
+          TODAY: ${{ steps.date.outputs.today }}
+        run: |
+          python3 - <<'PY'
+          import os
+
+          today = os.environ["TODAY"]
+          path = "luci-app-smartdns-lite/Makefile"
+
+          with open(path, encoding="utf-8", newline="") as fh:
+              text = fh.read()
+
+          if "\r" in text:
+              raise SystemExit(f"{path} 含 CRLF，拒绝修改")
+
+          version_done = False
+          release_done = False
+          out = []
+
+          for line in text.split("\n"):
+              stripped = line.strip()
+              if stripped.startswith("PKG_VERSION:="):
+                  line = f"PKG_VERSION:={today}"
+                  version_done = True
+              elif stripped.startswith("PKG_RELEASE:="):
+                  line = "PKG_RELEASE:=1"
+                  release_done = True
+              out.append(line)
+
+          if not version_done:
+              raise SystemExit(f"{path} 未找到 PKG_VERSION 行")
+          if not release_done:
+              raise SystemExit(f"{path} 未找到 PKG_RELEASE 行")
+
+          with open(path, "w", encoding="utf-8", newline="") as fh:
+              fh.write("\n".join(out))
+
+          print(f"PKG_VERSION -> {today}, PKG_RELEASE -> 1")
           PY
 
       - name: Show diff
-        run: git --no-pager diff -- smartdns/Makefile
+        run: git --no-pager diff -- smartdns/Makefile luci-app-smartdns-lite/Makefile
 
       - name: Commit and push
         env:
           VERSION: ${{ steps.version.outputs.version }}
+          TODAY: ${{ steps.date.outputs.today }}
+          VERSION_CHANGED: ${{ steps.smartdns.outputs.version_changed }}
+          HASH_CHANGED: ${{ steps.smartdns.outputs.hash_changed }}
+          RELEASE_ACTION: ${{ steps.smartdns.outputs.release_action }}
           BRANCH: ${{ github.ref_name }}
         run: |
           set -euo pipefail
-          if git diff --quiet -- smartdns/Makefile; then
-            echo "smartdns/Makefile 已是 ${VERSION}，无需提交"
-            echo "- 版本: \`${VERSION}\`（未变化，跳过提交）" >> "$GITHUB_STEP_SUMMARY"
+
+          smartdns_changed=0
+          luci_changed=0
+          git diff --quiet -- smartdns/Makefile || smartdns_changed=1
+          git diff --quiet -- luci-app-smartdns-lite/Makefile || luci_changed=1
+
+          title=""
+          if [ "$smartdns_changed" = 1 ]; then
+            if [ "$VERSION_CHANGED" = "true" ]; then
+              title="smartdns: bump to ${VERSION}"
+            elif [ "$HASH_CHANGED" = "true" ]; then
+              # 版本号相同、只有 PKG_HASH 变化时仍然提交，并递增 PKG_RELEASE
+              title="smartdns: refresh PKG_HASH for ${VERSION}"
+            else
+              title="smartdns: update PKG_RELEASE for ${VERSION}"
+            fi
+          fi
+          if [ "$luci_changed" = 1 ]; then
+            if [ -n "$title" ]; then
+              title="${title} / luci-app-smartdns-lite: ${TODAY}"
+            else
+              title="luci-app-smartdns-lite: ${TODAY}"
+            fi
+          fi
+
+          if [ -z "$title" ]; then
+            echo "smartdns 已是 ${VERSION}，LuCI 已是 ${TODAY}，无需提交"
+            echo "- smartdns: \`${VERSION}\`、LuCI: \`${TODAY}\`（均未变化，跳过提交）" >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
 
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add smartdns/Makefile
-          git commit -m "smartdns: bump to ${VERSION}"
+          git add smartdns/Makefile luci-app-smartdns-lite/Makefile
+          git commit -m "$title"
           git push origin "HEAD:${BRANCH}"
 
-          echo "- 版本: \`${VERSION}\`，已提交并推送到 \`${BRANCH}\`" >> "$GITHUB_STEP_SUMMARY"
+          case "$RELEASE_ACTION" in
+            reset) echo "- smartdns: \`${VERSION}\`，版本号变化，PKG_RELEASE 重置为 1" >> "$GITHUB_STEP_SUMMARY" ;;
+            bump)  echo "- smartdns: \`${VERSION}\`，仅 PKG_HASH 变化，PKG_RELEASE 递增 1" >> "$GITHUB_STEP_SUMMARY" ;;
+            *)     echo "- smartdns: \`${VERSION}\`，版本与 PKG_HASH 均未变化，PKG_RELEASE 保持不变" >> "$GITHUB_STEP_SUMMARY" ;;
+          esac
+          echo "- LuCI: \`${TODAY}\`（release 重置为 1）" >> "$GITHUB_STEP_SUMMARY"
+          echo "- 提交信息: \`${title}\`，已推送到 \`${BRANCH}\`" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Summary
         if: always()
         env:
           VERSION: ${{ steps.version.outputs.version }}
+          TODAY: ${{ steps.date.outputs.today }}
+          VERSION_CHANGED: ${{ steps.smartdns.outputs.version_changed }}
+          HASH_CHANGED: ${{ steps.smartdns.outputs.hash_changed }}
+          RELEASE_ACTION: ${{ steps.smartdns.outputs.release_action }}
           HASH_AARCH64: ${{ steps.hash.outputs.aarch64 }}
           HASH_X86_64: ${{ steps.hash.outputs.x86_64 }}
           HASH_ARM: ${{ steps.hash.outputs.armv7 }}
@@ -264,7 +416,8 @@ jobs:
             echo "## smartdns 更新"
             echo ""
             echo "- 上游: \`${UPSTREAM_REPO}\`"
-            echo "- 版本: \`${VERSION:-未知}\`"
+            echo "- smartdns 版本: \`${VERSION:-未知}\`（变更: \`${VERSION_CHANGED:-未知}\`、hash 变更: \`${HASH_CHANGED:-未知}\`、release 处理: \`${RELEASE_ACTION:-未知}\`）"
+            echo "- LuCI 版本: \`${TODAY:-未知}\`"
             echo "- aarch64: \`${HASH_AARCH64:-未获取}\`"
             echo "- x86_64: \`${HASH_X86_64:-未获取}\`"
             echo "- armv7 (arm): \`${HASH_ARM:-未获取}\`"

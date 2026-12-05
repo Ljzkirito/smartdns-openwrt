@@ -356,7 +356,7 @@ return view.extend({
 		o = s.taboption("advanced", form.Flag, "dualstack_ip_selection", _("Dual-stack IP Selection"),
 			_("Enable IP selection between IPv4 and IPv6"));
 		o.rmempty = false;
-		o.default = o.enabled;
+		o.default = o.disabled;
 
 		// Domain prefetch load ;
 		o = s.taboption("advanced", form.Flag, "prefetch_domain", _("Domain prefetch"),
@@ -379,7 +379,7 @@ return view.extend({
 		// cache-persist;
 		o = s.taboption("advanced", form.Flag, "cache_persist", _("Cache Persist"), _("Write cache to disk on exit and load on startup."));
 		o.rmempty = false;
-		o.default = o.enabled;
+		o.default = o.disabled;
 
 		// cache-file;
 		o = s.taboption("advanced", form.Value, "cache_file", _("Cache File"),

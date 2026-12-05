@@ -27,31 +27,24 @@
 
 ## 默认配置
 
-完整版与精简版使用相同的默认值。默认值只存在于两处：LuCI 页面的 `o.default` 与 init 脚本的 `config_get` 兜底值，两者保持一致（仅双栈 IP 优选、持久化缓存两项的 init 兜底为关，见下）；出厂 `/etc/config/smartdns`、`/etc/config/smartdns-lite` **只保留 `enabled` 与上游服务器**（完整版另有 `config domain-rule` 占位段），其余选项一律不预写，用户改过的值才会落到 UCI 里：
+完整版与精简版使用相同的默认值。默认值只存在于两处：LuCI 页面的 `o.default` 与 init 脚本的 `config_get` 兜底值，两者逐项一致；出厂 `/etc/config/smartdns`、`/etc/config/smartdns-lite` **只保留 `enabled` 与上游服务器**（完整版另有 `config domain-rule` 占位段），其余选项一律不预写，用户改过的值才会落到 UCI 里：
 
 | 选项 | 默认值 |
 | --- | --- |
 | 测速模式 | `tcp-syn:443,tcp-syn:80,ping` |
 | 响应模式 | 最快 Ping（`first-ping`） |
 | TCP 监听 | 开（`tcp_server`） |
-| 双栈 IP 优选 | 开 |
+| 双栈 IP 优选 | 关 |
 | 域名预加载 | 开 |
 | 缓存过期服务 | 开 |
 | 缓存大小 | 8000 |
-| 持久化缓存 | 开 |
+| 持久化缓存 | 关 |
 | 解析本地主机名 | 开 |
 | mDNS 查询 | 开 |
 | 强制 HTTPS SOA | 开 |
 | 强制 AAAA SOA | 关 |
 
-上表中「双栈 IP 优选」「持久化缓存」两项的**页面默认值是开**，但两个版本的 init 兜底都是**关**，即从未保存过页面时这两项不生效；其余各项页面默认值与 init 兜底完全一致，不打开页面、不写任何选项也能得到上表的行为：
-
-| 选项 | 完整版 init 兜底 | 精简版 init 兜底 |
-| --- | --- | --- |
-| 双栈 IP 优选 | 关（`dualstack-ip-selection no`） | 关（`dualstack-ip-selection no`） |
-| 持久化缓存 | 关（`cache-persist no`） | 关（`cache-persist no`） |
-
-打开页面并保存一次后，两个版本均按上表取值（保存会把这两项写成开）。
+上表既是页面默认值，也是 init 脚本的兜底值：不打开页面、不写任何选项，两个版本生成的运行配置都按上表取值（`dualstack-ip-selection no`、`cache-persist no` 等）。只有打开页面并保存后，这些值才会写进 `/etc/config/smartdns`、`/etc/config/smartdns-lite`。
 
 默认上游服务器：
 

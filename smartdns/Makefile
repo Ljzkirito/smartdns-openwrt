@@ -2,13 +2,13 @@
 #
 # Copyright (c) 2018-2025 Ruilin Peng (Nick) <pymumu@gmail.com>
 # Copyright (C) 2021 ImmortalWrt.org
-# Modified for prebuilt tar.gz on OpenWrt 21.02-23.05
+# Modified for prebuilt tar.gz on OpenWrt 24.10 and later
 
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=smartdns
 PKG_VERSION:=48.5.7
-PKG_RELEASE:=7
+PKG_RELEASE:=8
 
 ifeq ($(ARCH),aarch64)
   PKG_ARCH:=aarch64
@@ -39,8 +39,10 @@ include $(INCLUDE_DIR)/package.mk
 
 TAR_CMD:=$(HOST_TAR) -C $(PKG_BUILD_DIR) $(TAR_OPTIONS)
 
-# The prebuilt binary requires the bundled OpenSSL 3 runtime. Target branches
-# (OpenWrt 21.02-23.05) do not ship OpenSSL 3.5, so always install it.
+# The prebuilt binary requires OpenSSL 3.5 or newer. OpenWrt 24.10 only ships
+# OpenSSL 3.0.x, so the bundled runtime is installed by default and can be
+# turned off when the target system already provides OpenSSL >= 3.5
+# (see the PACKAGE_smartdns-lite_OPENSSL3 option below).
 
 define Package/smartdns-lite
   SECTION:=net
@@ -48,12 +50,25 @@ define Package/smartdns-lite
   SUBMENU:=IP Addresses and Names
   URL:=https://www.github.com/pymumu/smartdns/
   TITLE:=smartdns server with the smartdns-lite configuration
-  DEPENDS:=@(aarch64||arm||x86_64) +libc +libpthread +zlib +smartdns-openssl3
+  DEPENDS:=@(aarch64||arm||x86_64) +libc +libpthread +zlib +firewall4 +kmod-nft-tproxy \
+	+PACKAGE_smartdns-lite_OPENSSL3:smartdns-openssl3
+endef
+
+define Package/smartdns-lite/config
+config PACKAGE_smartdns-lite_OPENSSL3
+	bool "Install the bundled OpenSSL 3 runtime"
+	default y
+	help
+	  The prebuilt binary needs OpenSSL 3.5 or newer. OpenWrt 24.10 ships
+	  OpenSSL 3.0.x, so the bundled runtime is required there. Disable this
+	  only when the target system provides OpenSSL 3.5 or newer.
 endef
 
 define Package/smartdns-lite/description
 smartdns binary, the standalone /etc/init.d/smartdns-lite init script and the
 /etc/smartdns-lite configuration used by the luci-app-smartdns-lite page.
+The bundled OpenSSL 3 runtime is installed when the system OpenSSL is older
+than 3.5 (see the OPENSSL3 option above).
 endef
 
 define Package/smartdns-lite/conffiles
@@ -85,7 +100,8 @@ endef
 
 define Package/smartdns-openssl3/description
 Bundled libssl/libcrypto of OpenSSL 3 for the prebuilt smartdns binary.
-Always installed as a dependency of smartdns-lite.
+Installed as a dependency of smartdns-lite when the system OpenSSL is
+older than 3.5 (default on OpenWrt 24.10).
 endef
 
 define Build/Compile

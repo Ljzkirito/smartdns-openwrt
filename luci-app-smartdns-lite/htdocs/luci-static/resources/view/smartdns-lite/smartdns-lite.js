@@ -476,22 +476,6 @@ return view.extend({
 		o.rmempty = true;
 		o.default = o.disabled;
 
-		o = s.taboption('rules', form.Value, 'rules_ipset_name', _('IPset Name'), _('IPset name.'));
-		o.rmempty = true;
-		o.datatype = 'string';
-		o.validate = function (section_id, value) {
-			if (!value)
-				return true;
-
-			for (const ipset of value.split(',')) {
-				if (!/^(#[46]:)?[a-zA-Z0-9\-_]+$/.test(ipset))
-					return _('ipset name format error, format: [#[46]:]ipsetname');
-			}
-
-			return true;
-		};
-		o.depends('use_internal_rules', '0');
-
 		o = s.taboption('rules', form.Value, 'rules_nftset_name', _('NFTset Name'),
 			_('NFTset name, format: [#[46]:[family#table#set]]'));
 		o.rmempty = true;

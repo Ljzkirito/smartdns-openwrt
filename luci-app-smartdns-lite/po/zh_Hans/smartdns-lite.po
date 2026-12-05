@@ -93,422 +93,430 @@ msgstr "启用"
 msgid "Enable or disable smartdns server"
 msgstr "启用或禁用 SmartDNS 服务"
 
-#: smartdns-lite.js:179
+#: smartdns-lite.js:203
 msgid "Upstream Server"
 msgstr "上游服务器"
 
-#: smartdns-lite.js:180
+#: smartdns-lite.js:204
 msgid "Upstream servers, format: [udp://|tcp://|tls://|https://|quic://|h3://][ip] [options]."
 msgstr "上游服务器，格式：[udp://|tcp://|tls://|https://|quic://|h3://][ip] [参数]。"
 
-#: smartdns-lite.js:184
+#: smartdns-lite.js:208
 msgid "AD Block Domain List File"
 msgstr "广告屏蔽域名列表文件"
 
-#: smartdns-lite.js:185
+#: smartdns-lite.js:209
 msgid "Set the file for blocking ad domain names."
 msgstr "设置用于屏蔽广告域名的文件。"
 
-#: smartdns-lite.js:191
+#: smartdns-lite.js:179
 msgid "DNS Server Mode"
 msgstr "DNS 服务模式"
 
-#: smartdns-lite.js:192
+#: smartdns-lite.js:180
 msgid "Smartdns server mode."
 msgstr "SmartDNS 服务模式。"
 
-#: smartdns-lite.js:194
+#: smartdns-lite.js:182
 msgid "Main DNS Server"
 msgstr "主 DNS 服务"
 
-#: smartdns-lite.js:195
+#: smartdns-lite.js:183
 msgid "Upstream DNS Server"
 msgstr "上游 DNS 服务"
 
-#: smartdns-lite.js:196
+#: smartdns-lite.js:184
 msgid "Dnsmasq Upstream Server"
 msgstr "Dnsmasq 上游服务器"
 
-#: smartdns-lite.js:198
+#: smartdns-lite.js:186
 msgid "DNS Server Port"
 msgstr "DNS 服务端口"
 
-#: smartdns-lite.js:199
+#: smartdns-lite.js:187
 msgid "Smartdns server port."
 msgstr "SmartDNS 服务端口。"
 
-#: smartdns-lite.js:210
+#: smartdns-lite.js:245
 msgid "Speed Check Mode"
 msgstr "测速模式"
 
-#: smartdns-lite.js:211
+#: smartdns-lite.js:246
 msgid "Smartdns speed check mode."
 msgstr "SmartDNS 测速模式。"
 
-#: smartdns-lite.js:215
+#: smartdns-lite.js:250
 msgid "default"
 msgstr "默认"
 
-#: smartdns-lite.js:222
+#: smartdns-lite.js:195
+msgid "TCP Server"
+msgstr "TCP 服务器"
+
+#: smartdns-lite.js:196
+msgid "Enable TCP DNS Server"
+msgstr "启用 TCP DNS 服务器。"
+
+#: smartdns-lite.js:257
 msgid "None"
 msgstr "无"
 
-#: smartdns-lite.js:233
+#: smartdns-lite.js:268
 msgid "TCP port is empty"
 msgstr "TCP 端口号为空"
 
-#: smartdns-lite.js:240
+#: smartdns-lite.js:275
 msgid "TCP SYN port is empty"
 msgstr "TCP SYN端口号为空"
 
-#: smartdns-lite.js:245
+#: smartdns-lite.js:280
 msgid "Speed check mode is invalid."
 msgstr "测速模式无效。"
 
-#: smartdns-lite.js:251
+#: smartdns-lite.js:286
 msgid "Response Mode"
 msgstr "响应模式"
 
-#: smartdns-lite.js:252
+#: smartdns-lite.js:287
 msgid "Smartdns response mode, First Ping: return the first ping IP, Fastest IP: return the fastest IP, Fastest Response: return the fastest DNS response."
 msgstr "SmartDNS 响应模式，最快 Ping：返回最早有 ping 结果的 IP，速度适中；最快 IP：返回最快 IP，查询请求可能延长；最快响应：返回最快响应的结果，查询请求时间短。"
 
-#: smartdns-lite.js:257
+#: smartdns-lite.js:292
 msgid "First Ping"
 msgstr "最快 Ping"
 
-#: smartdns-lite.js:258
+#: smartdns-lite.js:293
 msgid "Fastest IP"
 msgstr "最快 IP"
 
-#: smartdns-lite.js:259
+#: smartdns-lite.js:294
 msgid "Fastest Response"
 msgstr "最快响应"
 
-#: smartdns-lite.js:261
+#: smartdns-lite.js:296
 msgid "Dual-stack IP Selection"
 msgstr "双栈 IP 优选"
 
-#: smartdns-lite.js:262
+#: smartdns-lite.js:297
 msgid "Enable IP selection between IPv4 and IPv6"
 msgstr "启用 IPv4 和 IPv6 间的 IP 优选策略。"
 
-#: smartdns-lite.js:266
+#: smartdns-lite.js:302
 msgid "Domain prefetch"
 msgstr "域名预加载"
 
-#: smartdns-lite.js:267
+#: smartdns-lite.js:303
 msgid "Enable domain prefetch, accelerate domain response speed."
 msgstr "启用域名预加载，加速域名响应速度。"
 
-#: smartdns-lite.js:271
+#: smartdns-lite.js:307
 msgid "Serve expired"
 msgstr "缓存过期服务"
 
-#: smartdns-lite.js:272
+#: smartdns-lite.js:308
 msgid "Attempts to serve old responses from cache with a TTL of 0 in the response without waiting for the actual resolution to finish."
 msgstr "查询性能优化，有请求时尝试回应 TTL 为 0 的过期记录，以避免查询等待。"
 
-#: smartdns-lite.js:276
+#: smartdns-lite.js:312
 msgid "Cache Size"
 msgstr "缓存大小"
 
-#: smartdns-lite.js:277
+#: smartdns-lite.js:313
 msgid "DNS domain result cache size"
 msgstr "缓存 DNS 的结果，缓存大小，配置零则不缓存。"
 
-#: smartdns-lite.js:282
+#: smartdns-lite.js:318
 msgid "Cache Persist"
 msgstr "持久化缓存"
 
-#: smartdns-lite.js:283
+#: smartdns-lite.js:319
 msgid "Write cache to disk on exit and load on startup."
 msgstr "退出时保存 Cache 到磁盘，启动时加载。"
 
-#: smartdns-lite.js:287
+#: smartdns-lite.js:323
 msgid "Cache File"
 msgstr "缓存文件"
 
-#: smartdns-lite.js:288
+#: smartdns-lite.js:324
 msgid "Cache persist file path, used when cache persist is enabled."
 msgstr "缓存持久化文件路径，启用缓存持久化时生效。"
 
-#: smartdns-lite.js:294
+#: smartdns-lite.js:331
 msgid "Resolve Local Hostnames"
 msgstr "解析本地主机名"
 
-#: smartdns-lite.js:295
+#: smartdns-lite.js:332
 msgid "Resolve local hostnames by reading Dnsmasq or odhcpd lease files."
 msgstr "读取 Dnsmasq 或 odhcpd 的租约文件解析本地主机名。"
 
-#: smartdns-lite.js:299
+#: smartdns-lite.js:336
 msgid "mDNS Lookup"
 msgstr "mDNS 查询"
 
-#: smartdns-lite.js:300
+#: smartdns-lite.js:337
 msgid "Resolve local network hostname via mDNS protocol."
 msgstr "使用 mDNS 协议解析本地网络主机名。"
 
-#: smartdns-lite.js:304
+#: smartdns-lite.js:342
 msgid "Force AAAA SOA"
 msgstr "强制 AAAA SOA"
 
-#: smartdns-lite.js:305
+#: smartdns-lite.js:343
 msgid "Force AAAA SOA."
 msgstr "强制 AAAA SOA。"
 
-#: smartdns-lite.js:309
+#: smartdns-lite.js:347
 msgid "Force HTTPS SOA"
 msgstr "强制 HTTPS SOA"
 
-#: smartdns-lite.js:310
+#: smartdns-lite.js:348
 msgid "Force HTTPS SOA."
 msgstr "强制 HTTPS SOA。"
 
-#: smartdns-lite.js:314
+#: smartdns-lite.js:353
 msgid "Domain TTL"
 msgstr "域名 TTL"
 
-#: smartdns-lite.js:315
+#: smartdns-lite.js:354
 msgid "TTL for all domain result."
 msgstr "设置所有域名的 TTL 值。"
 
-#: smartdns-lite.js:318
+#: smartdns-lite.js:357
 msgid "Domain TTL Min"
 msgstr "域名 TTL 最小值"
 
-#: smartdns-lite.js:319
+#: smartdns-lite.js:358
 msgid "Minimum TTL for all domain result."
 msgstr "所有域名的最小 TTL 值。"
 
-#: smartdns-lite.js:325
+#: smartdns-lite.js:363
 msgid "Domain TTL Max"
 msgstr "域名 TTL 最大值"
 
-#: smartdns-lite.js:326
+#: smartdns-lite.js:364
 msgid "Maximum TTL for all domain result."
 msgstr "所有域名的最大 TTL 值。"
 
-#: smartdns-lite.js:333
+#: smartdns-lite.js:218
 msgid "Enable WebUI"
 msgstr "启用 WebUI"
 
-#: smartdns-lite.js:334
+#: smartdns-lite.js:219
 msgid "Enable or disable smartdns webui plugin."
 msgstr "启用或禁用 SmartDNS WebUI 插件。"
 
-#: smartdns-lite.js:338
+#: smartdns-lite.js:223
 msgid "WebUI Port"
 msgstr "WebUI 端口"
 
-#: smartdns-lite.js:339
+#: smartdns-lite.js:224
 msgid "WebUI server port."
 msgstr "WebUI 服务端口。"
 
-#: smartdns-lite.js:344
+#: smartdns-lite.js:229
 msgid "WebUI Data Dir"
 msgstr "WebUI 数据库目录"
 
-#: smartdns-lite.js:345
+#: smartdns-lite.js:230
 msgid "Directory for storing the webui database."
 msgstr "用于存储 WebUI 数据库的目录。"
 
-#: smartdns-lite.js:350
+#: smartdns-lite.js:235
 msgid "WebUI Log Retention"
 msgstr "WebUI 日志保存天数"
 
-#: smartdns-lite.js:351
+#: smartdns-lite.js:236
 msgid "Number of days to retain webui logs."
 msgstr "保留 WebUI 日志的天数。"
 
-#: smartdns-lite.js:361
+#: smartdns-lite.js:371
 msgid "Enable or disable parental control."
 msgstr "启用或禁用家长控制。"
 
-#: smartdns-lite.js:371
+#: smartdns-lite.js:381
 msgid "Parental control feature is only available in Main DNS mode."
 msgstr "家长控制功能仅在主 DNS 模式下可用。"
 
-#: smartdns-lite.js:374
+#: smartdns-lite.js:384
 msgid "Client Address"
 msgstr "客户端地址"
 
-#: smartdns-lite.js:375
+#: smartdns-lite.js:385
 msgid "If a client address is specified, only that client will apply this rule. You can enter an IP address, such as 1.2.3.4, or a MAC address, such as aa:bb:cc:dd:ee:ff."
 msgstr "指定客户端地址后，仅该客户端应用此规则。可输入 IP 地址（如 1.2.3.4）或 MAC 地址（如 aa:bb:cc:dd:ee:ff）。"
 
-#: smartdns-lite.js:379
+#: smartdns-lite.js:389
 msgid "Client Address File"
 msgstr "客户端地址文件"
 
-#: smartdns-lite.js:380
+#: smartdns-lite.js:390
 msgid "Client address list file, one IP address, CIDR or MAC address per line."
 msgstr "客户端地址列表文件，每行一个 IP 地址、CIDR 或 MAC 地址。"
 
-#: smartdns-lite.js:386
+#: smartdns-lite.js:395
 msgid "Parental Control Upstream Server"
 msgstr "家长控制上游服务器"
 
-#: smartdns-lite.js:387
+#: smartdns-lite.js:396
 msgid "Upstream server with parental control feature. If not specified, the default server will be used."
 msgstr "启用家长控制的上游服务器；未指定时使用默认服务器。"
 
-#: smartdns-lite.js:391
+#: smartdns-lite.js:400
 msgid "Parental Control Domain File"
 msgstr "家长控制域名文件"
 
-#: smartdns-lite.js:392
+#: smartdns-lite.js:401
 msgid "Block Domain List File for Parental Control."
 msgstr "家长控制的域名屏蔽列表文件。"
 
-#: smartdns-lite.js:402
+#: smartdns-lite.js:410
 msgid "Enable or disable domain rules."
 msgstr "启用或禁用域名规则。"
 
-#: smartdns-lite.js:406
+#: smartdns-lite.js:414
 msgid "Domain List File"
 msgstr "域名列表文件"
 
-#: smartdns-lite.js:407
+#: smartdns-lite.js:415
 msgid "Upload domain list file for matching these rules, if not specified, the rules will be applied to all domains."
 msgstr "上传用于匹配这些规则的域名列表文件；未指定时规则将应用于所有域名。"
 
-#: smartdns-lite.js:414
+#: smartdns-lite.js:421
 msgid "Upstream server for specific domain. If not specified, the default server will be used."
 msgstr "指定域名的上游服务器；未指定时使用默认服务器。"
 
-#: smartdns-lite.js:419
+#: smartdns-lite.js:426
 msgid "Speed check mode for matching domains."
 msgstr "匹配域名的测速模式。"
 
-#: smartdns-lite.js:467
+#: smartdns-lite.js:474
 msgid "Use Internal IP Rules"
 msgstr "使用内置 IP 规则"
 
-#: smartdns-lite.js:468
+#: smartdns-lite.js:475
 msgid "Use internal IP rules to forward data to TPROXY service when the domain matches, avoiding the need to configure IP rules."
 msgstr "域名匹配时使用内置 IP 规则将数据转发至 TPROXY 服务，无需另行配置 IP 规则。"
 
-#: smartdns-lite.js:472
+#: smartdns-lite.js:479
 msgid "IPset Name"
 msgstr "IPset 名称"
 
-#: smartdns-lite.js:472
+#: smartdns-lite.js:479
 msgid "IPset name."
 msgstr "IPset 名称。"
 
-#: smartdns-lite.js:481
-msgid "ipset name format error, format: [#[4|6]:]ipsetname"
-msgstr "IPset 名称格式错误，格式：[#[4|6]:]ipsetname"
-
 #: smartdns-lite.js:488
+msgid "ipset name format error, format: [#[46]:]ipsetname"
+msgstr "IPset 名称格式错误，格式：[#[46]:]ipsetname"
+
+#: smartdns-lite.js:495
 msgid "NFTset Name"
 msgstr "NFTset 名称"
 
-#: smartdns-lite.js:489
-msgid "NFTset name, format: [#[4|6]:[family#table#set]]"
-msgstr "NFTset 名称，格式：[#[4|6]:[family#table#set]]"
-
-#: smartdns-lite.js:498
-msgid "NFTset name format error, format: [#[4|6]:[family#table#set]]"
-msgstr "NFTset 名称格式错误，格式：[#[4|6]:[family#table#set]]"
+#: smartdns-lite.js:496
+msgid "NFTset name, format: [#[46]:[family#table#set]]"
+msgstr "NFTset 名称，格式：[#[46]:[family#table#set]]"
 
 #: smartdns-lite.js:505
+msgid "NFTset name format error, format: [#[46]:[family#table#set]]"
+msgstr "NFTset 名称格式错误，格式：[#[46]:[family#table#set]]"
+
+#: smartdns-lite.js:512
 msgid "TPROXY Server Port"
 msgstr "TPROXY 服务端口"
 
-#: smartdns-lite.js:506
+#: smartdns-lite.js:513
 msgid "TPROXY server port used for forwarding data requests, please make sure this port has enabled TPROXY service."
 msgstr "用于转发数据请求的 TPROXY 服务端口，请确认该端口已启用 TPROXY 服务。"
 
-#: smartdns-lite.js:514
+#: smartdns-lite.js:521
 msgid "A TPROXY server port is required when using internal IP rules."
 msgstr "使用内部 IP 规则时必须填写 TPROXY 服务端口。"
 
-#: smartdns-lite.js:523
+#: smartdns-lite.js:530
 msgid "Enable or disable cloudflare cdn ip accelerating."
 msgstr "启用或禁用 CloudFlare CDN IP 加速。"
 
-#: smartdns-lite.js:527
+#: smartdns-lite.js:534
 msgid "CloudFlare CDN IP File"
 msgstr "CloudFlare CDN IP 文件"
 
-#: smartdns-lite.js:528
+#: smartdns-lite.js:535
 msgid "Upload CloudFlare cdn ip list file, please refer to https://www.cloudflare.com/ips"
 msgstr "上传 CloudFlare CDN IP 列表文件，参考 https://www.cloudflare.com/ips"
 
-#: smartdns-lite.js:534
+#: smartdns-lite.js:541
 msgid "IP alias"
 msgstr "IP 别名"
 
-#: smartdns-lite.js:535
+#: smartdns-lite.js:542
 msgid "IP Address Mapping, mapping all CloudFlare CDN IPs to the specified IP, can be used to accelerate CloudFlare's CDN websites."
 msgstr "IP 地址映射，将所有 CloudFlare CDN IP 映射到指定 IP，可用于加速 CloudFlare 的 CDN 网站。"
 
-#: smartdns-lite.js:544
+#: smartdns-lite.js:551
 msgid "smartdns custom settings"
 msgstr "SmartDNS 自定义设置"
 
-#: smartdns-lite.js:557
+#: smartdns-lite.js:565
 msgid "Log Level"
 msgstr "日志级别"
 
-#: smartdns-lite.js:568
+#: smartdns-lite.js:576
 msgid "Log Output Mode"
 msgstr "日志输出模式"
 
-#: smartdns-lite.js:571
+#: smartdns-lite.js:579
 msgid "file"
 msgstr "文件"
 
-#: smartdns-lite.js:572
+#: smartdns-lite.js:580
 msgid "syslog"
 msgstr "系统日志"
 
-#: smartdns-lite.js:574
+#: smartdns-lite.js:582
 msgid "Log Size"
 msgstr "日志大小"
 
-#: smartdns-lite.js:579
+#: smartdns-lite.js:587
 msgid "Log Number"
 msgstr "日志数量"
 
-#: smartdns-lite.js:584
+#: smartdns-lite.js:592
 msgid "Log File"
 msgstr "日志文件路径"
 
-#: smartdns-lite.js:589
+#: smartdns-lite.js:598
 msgid "Enable Audit Log"
 msgstr "启用审计日志"
 
-#: smartdns-lite.js:593
+#: smartdns-lite.js:602
 msgid "Audit Log Output Mode"
 msgstr "审计日志输出模式"
 
-#: smartdns-lite.js:600
+#: smartdns-lite.js:609
 msgid "Audit Log Size"
 msgstr "审计日志大小"
 
-#: smartdns-lite.js:605
+#: smartdns-lite.js:614
 msgid "Audit Log Number"
 msgstr "审计日志数量"
 
-#: smartdns-lite.js:610
+#: smartdns-lite.js:619
 msgid "Audit Log File"
 msgstr "审计日志文件路径"
 
-#: smartdns-lite.js:616
+#: smartdns-lite.js:626
 msgid "SmartDNS official website"
 msgstr "SmartDNS 官方网站"
 
-#: smartdns-lite.js:617
+#: smartdns-lite.js:627
 msgid "open website"
 msgstr "打开网站"
 
-#: smartdns-lite.js:621
+#: smartdns-lite.js:631
 msgid "Restart Service"
 msgstr "重启服务"
 
-#: smartdns-lite.js:628
+#: smartdns-lite.js:638
 msgid "Restart"
 msgstr "重启"

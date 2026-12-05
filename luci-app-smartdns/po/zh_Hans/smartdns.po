@@ -214,7 +214,7 @@ msgstr "TCP 服务器"
 
 #: smartdns.js:280 smartdns.js:548
 msgid "Enable TCP DNS Server"
-msgstr "启用 TCP 服务器。"
+msgstr "启用 TCP DNS 服务器。"
 
 #: smartdns.js:285
 msgid "DOT Server"
@@ -384,8 +384,8 @@ msgstr "IPset 名称。"
 
 #: smartdns.js:404 smartdns.js:425 smartdns.js:625 smartdns.js:1218
 #: smartdns.js:1385
-msgid "ipset name format error, format: [#[4|6]:]ipsetname"
-msgstr "IPset 名称格式错误，格式：[#[4|6]:]ipsetname"
+msgid "ipset name format error, format: [#[46]:]ipsetname"
+msgstr "IPset 名称格式错误，格式：[#[46]:]ipsetname"
 
 #: smartdns.js:412
 msgid "No Speed IPset Name"
@@ -402,13 +402,13 @@ msgstr "NFTset 名称"
 
 #: smartdns.js:433 smartdns.js:632 smartdns.js:1226 smartdns.js:1392
 #: smartdns.js:1606
-msgid "NFTset name, format: [#[4|6]:[family#table#set]]"
-msgstr "NFTset 名称，格式：[#[4|6]:[family#table#set]]"
+msgid "NFTset name, format: [#[46]:[family#table#set]]"
+msgstr "NFTset 名称，格式：[#[46]:[family#table#set]]"
 
 #: smartdns.js:445 smartdns.js:466 smartdns.js:644 smartdns.js:1238
 #: smartdns.js:1404 smartdns.js:1619
-msgid "NFTset name format error, format: [#[4|6]:[family#table#set]]"
-msgstr "NFTset 名称格式错误，格式：[#[4|6]:[family#table#set]]"
+msgid "NFTset name format error, format: [#[46]:[family#table#set]]"
+msgstr "NFTset 名称格式错误，格式：[#[46]:[family#table#set]]"
 
 #: smartdns.js:453
 msgid "No Speed NFTset Name"
@@ -417,7 +417,7 @@ msgstr "无速度时 NFTset 名称"
 #: smartdns.js:454
 msgid ""
 "Nftset name, Add domain result to nftset when speed check fails, format: "
-"[#[4|6]:[family#table#set]]"
+"[#[46]:[family#table#set]]"
 msgstr "NFTset 名称，当测速失败时，将查询到的结果添加到对应的 NFTset 集合中。"
 
 #: smartdns.js:474
@@ -461,9 +461,9 @@ msgid ""
 "Additional server args, refer to the help description of the bind option."
 msgstr "额外的服务器参数，参考 bind 选项的帮助说明。"
 
-#: smartdns.js:503 smartdns.js:1247
-msgid "Include Config Files<br>/etc/smartdns/conf.d"
-msgstr "包含配置文件<br>/etc/smartdns/conf.d"
+#: smartdns.js:532 smartdns.js:1261
+msgid "Include Config Files (/etc/smartdns/conf.d)"
+msgstr "包含配置文件（/etc/smartdns/conf.d）"
 
 #: smartdns.js:504 smartdns.js:1248
 msgid ""
@@ -1267,3 +1267,51 @@ msgstr "如果缺少 EDNS 记录则丢弃该结果。"
 
 msgid "Download this file through the proxy server."
 msgstr "通过代理服务器下载此文件。"
+
+msgid "Download domain list files for domain-rule and include config files, please refresh the page after download to take effect."
+msgstr "下载域名规则使用的域名列表文件与包含的配置文件，下载后请刷新页面以生效。"
+
+msgid "Smartdns local server port, smartdns will be automatically set as main dns when the port is 53."
+msgstr "SmartDNS 本地服务端口，端口为 53 时会自动设为主 DNS。"
+
+msgid "Smartdns response mode, First Ping: return the first ping IP, Fastest IP: return the fastest IP, Fastest Response: return the fastest DNS response."
+msgstr "SmartDNS 响应模式：最快 Ping 返回最先 ping 通的 IP，最快 IP 返回速度最快的 IP，最快响应返回响应最快的 DNS 结果。"
+
+msgid "Attempts to serve old responses from cache with a TTL of 0 in the response without waiting for the actual resolution to finish."
+msgstr "尝试从缓存返回过期结果（TTL 置 0），而不等待实际解析完成。"
+
+msgid "Nftset name, Add domain result to nftset when speed check fails, format: [#[46]:[family#table#set]]"
+msgstr "NFTset 名称，测速失败时将域名结果加入 nftset，格式：[#[46]:[family#table#set]]"
+
+msgid "Additional server args, refer to the help description of the bind option."
+msgstr "额外的服务器参数，请参考 bind 选项的帮助说明。"
+
+msgid "Include other config files from /etc/smartdns/conf.d or custom path, can be downloaded from the download page."
+msgstr "包含 /etc/smartdns/conf.d 或自定义路径下的其他配置文件，可在下载页面下载。"
+
+msgid "Proxy server URL format error, format: [socks5|http]://user:pass@ip:port."
+msgstr "代理服务器地址格式错误，格式：[socks5|http]://user:pass@ip:port。"
+
+msgid "Generate Coredump file when smartdns crash, coredump file is located at /tmp/smartdns.xxx.core."
+msgstr "SmartDNS 崩溃时生成 coredump 文件，文件位于 /tmp/smartdns.xxx.core。"
+
+msgid "Set the HTTP host used for the query. Use this parameter when the host of the URL address is an IP address."
+msgstr "设置查询使用的 HTTP Host，当 URL 中的主机为 IP 地址时使用。"
+
+msgid "Mark this server as a fallback server, use it only when default servers fail."
+msgstr "将该服务器标记为备用服务器，仅在默认服务器失败时使用。"
+
+msgid "If a client address is specified, only that client will apply this rule. You can enter an IP address, such as 1.2.3.4, or a MAC address, such as aa:bb:cc:dd:ee:ff."
+msgstr "指定客户端地址后，仅该客户端应用本规则。可填写 IP 地址（如 1.2.3.4）或 MAC 地址（如 aa:bb:cc:dd:ee:ff）。"
+
+msgid "Additional Flags for rules, read help on domain-rule for more information."
+msgstr "规则的额外参数，详见 domain-rule 的帮助说明。"
+
+msgid "Upload domain list file, or configure auto download from Download File Setting page."
+msgstr "上传域名列表文件，或在下载文件设置页配置自动下载。"
+
+msgid "IP Address Mapping, Can be used for CDN acceleration with Anycast IP, such as Cloudflare's CDN."
+msgstr "IP 地址映射，可用于 Anycast IP 的 CDN 加速，例如 Cloudflare 的 CDN。"
+
+msgid "Configure IP blacklists that will be filtered from the results of specific DNS server."
+msgstr "配置 IP 黑名单，将从指定 DNS 服务器的结果中过滤这些 IP。"

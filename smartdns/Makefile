@@ -8,7 +8,7 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=smartdns
 PKG_VERSION:=48.5.7
-PKG_RELEASE:=5
+PKG_RELEASE:=6
 
 ifeq ($(ARCH),aarch64)
   PKG_ARCH:=aarch64
@@ -19,9 +19,12 @@ else ifeq ($(ARCH),x86_64)
 else ifeq ($(ARCH),arm)
   PKG_ARCH:=armv7
   PKG_HASH:=fa4c5500383328f4d3913d16deee733f9ed08b996a247857045e239182742781
-# Set the default value to make OpenWrt Package Checker happy
+# Keep PKG_HASH defined for every arch so the package checker stays happy.
+# PKG_SOURCE is assembled below from PKG_ARCH, so the fallback must set a
+# bogus arch name instead of a bogus PKG_SOURCE (which would be overwritten
+# and silently disappear).
 else
-  PKG_SOURCE:=dummy
+  PKG_ARCH:=unsupported
   PKG_HASH:=dummy
 endif
 

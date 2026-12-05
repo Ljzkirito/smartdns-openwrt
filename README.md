@@ -27,12 +27,13 @@
 
 ## 默认配置
 
-完整版与精简版使用相同的默认值（仅写入页面默认值与出厂 UCI 配置；init 脚本中的 `config_get` 兜底值保持原样，避免覆盖已有安装）：
+完整版与精简版使用相同的默认值。默认值只存在于两处：LuCI 页面的 `o.default` 与 init 脚本的 `config_get` 兜底值，两者保持一致；出厂 `/etc/config/smartdns`、`/etc/config/smartdns-lite` **只保留 `enabled` 与上游服务器**（完整版另有 `config domain-rule` 占位段），其余选项一律不预写，用户改过的值才会落到 UCI 里：
 
 | 选项 | 默认值 |
 | --- | --- |
 | 测速模式 | `tcp-syn:443,tcp-syn:80,ping` |
 | 响应模式 | 最快 Ping（`first-ping`） |
+| TCP 监听 | 开（`tcp_server`） |
 | 双栈 IP 优选 | 开 |
 | 域名预加载 | 开 |
 | 缓存过期服务 | 开 |
@@ -43,14 +44,14 @@
 | 强制 HTTPS SOA | 开 |
 | 强制 AAAA SOA | 关 |
 
-上表为**页面默认值**。出厂 `/etc/config/smartdns` 与 `/etc/config/smartdns-lite` 写入了表中大部分键（`cache_size`、`speed_check_mode`、`response_mode`、`prefetch_domain`、`mdns_lookup`、`ui`、`enabled`），未写入的键由 init 兜底值决定，因此未打开页面保存前两者行为略有差异：
+上表中除下面两项外，页面默认值与 init 兜底值完全一致，因此**不打开页面、不写任何选项**也能得到上表的行为。只有这两项两边不同：
 
 | 选项 | 完整版 init 兜底 | 精简版 init 兜底 |
 | --- | --- | --- |
 | 双栈 IP 优选 | 关（`dualstack-ip-selection no`） | 开 |
 | 持久化缓存 | 关（`cache-persist no`） | 开 |
 
-打开页面并保存一次后，两个版本均按上表取值。
+打开页面并保存一次后，两个版本均按上表取值（保存会把这两项一并写入 UCI）。
 
 默认上游服务器：
 
@@ -87,15 +88,16 @@ server 119.29.29.29 -bootstrap-dns
 - 必须先安装 `smartdns-core` 与 `smartdns-lite-conf`（本包依赖已声明）；页面状态栏展示的是 `smartdns-lite` 服务的运行状态。
 - `Main DNS Server` 模式依赖 `network.lan.ipaddr`；取不到 LAN 地址时不会接管 dnsmasq，smartdns 会因 53 端口被占用而启动失败，此时请改用其余两种模式或手动释放 53 端口。
 - 关闭本页面中的 `enabled` 后，会删除生成的配置、恢复 dnsmasq 并停止实例；执行 `/etc/init.d/smartdns-lite stop` 同样会恢复 dnsmasq 并清理 TPROXY 规则。
-- 高级设置页提供测速模式、响应模式、双栈 IP 优选、域名预加载、缓存过期服务、缓存大小、持久化缓存、缓存文件、解析本地主机名、mDNS 查询、强制 AAAA/HTTPS SOA、域名 TTL（含最小/最大值）等解析与缓存选项，语义与默认值均与完整版一致；基础设置页只保留服务开关、上游、广告拦截、服务模式与端口。
+- 默认同时监听 UDP 与 TCP（`bind` + `bind-tcp`），可用基础设置页的「TCP 服务器」开关关闭。关闭后 UDP 响应被截断（TC=1）时，客户端改走 TCP 会超时，一般不建议关闭。
+- 基础设置页按「服务配置 → 上游 → 面板」分组：服务开关、服务模式、端口、TCP 监听，然后是上游服务器与广告拦截域名列表，装了 `smartdns-ui` 时末尾是 WebUI 选项。高级设置页按「测速与响应 → 缓存 → 本地解析 → SOA → TTL」分组，语义与默认值均与完整版一致。
 - 安装 `smartdns-ui` 后，基础设置页会显示 WebUI 选项（启用、端口、数据库目录、日志保存天数）；启用后 `plugin smartdns_ui.so`、`data-dir` 等指令写入本页面生成的配置文件，运行状态右侧同时出现“打开 WebUI”按钮。默认数据目录为 `/var/lib/smartdns-lite`，避免与完整版的数据库互相影响。
 - 精简版使用独立的 `/etc/smartdns-lite/` 目录：自定义配置页读写 `/etc/smartdns-lite/custom.conf`，上传目录为 `/etc/smartdns-lite/{domain-set,ip-set}`，缓存文件默认 `/etc/smartdns-lite/smartdns.cache`，与完整版的 `/etc/smartdns/` 完全分离。运行配置也分开（完整版 `/var/etc/smartdns/smartdns.conf`，精简版 `/var/etc/smartdns/smartdns-lite.conf`）。
 - 自定义设置页在 `custom.conf` 编辑框下方提供日志与审计选项（与完整版同名同义）：`log_level`、`log_output_mode`、`log_size`、`log_num`、`log_file`，以及 `enable_audit_log`、`audit_log_output_mode`、`audit_log_size`、`audit_log_num`、`audit_log_file`。精简版默认 `log_level=off`、`log_output_mode=syslog`、审计关闭，其余默认值与完整版相同（文件模式 `64K` × `1`）；即默认不记录日志，需要排查问题时再调高级别。
 
 ## 兼容性（OpenWrt 21.02–23.05）
 
-- **LuCI 接口**：已对照 `openwrt/luci` 的 `openwrt-21.02` 分支逐项确认，页面使用的 `poll`（内置类与 `poll.add`）、`fs.stat/fs.trimmed/fs.exec`、`uci.get_first/unload/sections`、`ui.createHandlerFn`、`L.resolveDefault`、`form.Value`（含 `value()` 预设）、`form.FileUpload`（`root_directory`/`editable`）、`form.SectionValue`、`form.GridSection`、`form.DynamicList`、`form.TextValue`、`validation` 的 `port`/`uinteger`/`ipaddr`/`or()` 均可用，不依赖 ucode 或 23.05+ 才有的接口，因此同样适用于 21.02–23.05。
-- **前端语法**：页面使用 ES2020（可选链 `?.`、空值合并 `??`、`replaceChildren`、`String.prototype.includes`、`startsWith`），在 21.02–23.05 的 LuCI 中不做转译。请使用 Chrome/Edge 80+、Firefox 74+、Safari 13.1+；不支持 IE（按设计不再兼容旧标准）。
+- **LuCI 接口**：已对照 `openwrt/luci` 的 `openwrt-21.02` 分支逐项确认，页面使用的 `poll`（内置类与 `poll.add`）、`fs.stat/fs.trimmed/fs.exec`、`uci.get_first/unload/sections`、`ui.createHandlerFn`、`L.resolveDefault`、`form.Value`（含 `value()` 预设）、`form.FileUpload`（`root_directory`）、`form.SectionValue`、`form.GridSection`、`form.DynamicList`、`form.TextValue`、`validation` 的 `port`/`uinteger`/`ipaddr`/`or()` 均可用，不依赖 ucode 或 23.05+ 才有的接口，因此同样适用于 21.02–23.05。
+- **前端语法**：页面使用 ES2020（可选链 `?.`、空值合并 `??`、`replaceChildren`、`String.prototype.includes`、`startsWith`），在 21.02–23.05 的 LuCI 中不做转译。`replaceChildren` 需要 Chrome/Edge 86+、Firefox 78+、Safari 14+，更旧的浏览器上状态栏会一直停在“正在收集数据”；不支持 IE（按设计不再兼容旧标准）。
 - **Shell**：两个 init 脚本均为 POSIX sh（busybox ash），无 bash 语法；依赖 `iptables`/`ip6tables`，精简版的 TPROXY 规则在存在 `nft` 时优先使用 nftables，`ipset` 仅在使用 ipset 规则时需要；下载列表功能依赖 `wget`（HTTPS 链接需带 libustream 的 busybox wget 或 wget-ssl）。
 - **构建**：`rules.mk` 强制使用 bash，Makefile 中的花括号展开安全；两个 init 脚本均由 `smartdns-conf` / `smartdns-lite-conf` 以 `INSTALL_BIN` 安装为 0755，不依赖仓库检出时的文件权限位。
 

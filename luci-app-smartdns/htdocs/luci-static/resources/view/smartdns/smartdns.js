@@ -432,8 +432,8 @@ return view.extend({
 
 			let ipset = value.split(",")
 			for (const name of ipset) {
-				if (!/^(#[4|6]:)?[a-zA-Z0-9\-_]+$/.test(name)) {
-					return _("ipset name format error, format: [#[4|6]:]ipsetname");
+				if (!/^(#[46]:)?[a-zA-Z0-9\-_]+$/.test(name)) {
+					return _("ipset name format error, format: [#[46]:]ipsetname");
 				}
 			}
 
@@ -452,8 +452,8 @@ return view.extend({
 
 			const ipset = value.split(",")
 			for (const ips of ipset) {
-				if (!/^(#[4|6]:)?[a-zA-Z0-9\-_]+$/.test(ips)) {
-					return _("ipset name format error, format: [#[4|6]:]ipsetname");
+				if (!/^(#[46]:)?[a-zA-Z0-9\-_]+$/.test(ips)) {
+					return _("ipset name format error, format: [#[46]:]ipsetname");
 				}
 			}
 
@@ -461,7 +461,7 @@ return view.extend({
 		}
 
 		// NFTset name;
-		o = s.taboption("advanced", form.Value, "nftset_name", _("NFTset Name"), _("NFTset name, format: [#[4|6]:[family#table#set]]"));
+		o = s.taboption("advanced", form.Value, "nftset_name", _("NFTset Name"), _("NFTset name, format: [#[46]:[family#table#set]]"));
 		o.rmempty = true;
 		o.datatype = "string";
 		o.validate = function (section_id, value) {
@@ -471,8 +471,8 @@ return view.extend({
 
 			const nftset = value.split(",")
 			for (const nfts of nftset) {
-				if (!/^#[4|6]:[a-zA-Z0-9\-_]+#[a-zA-Z0-9\-_]+#[a-zA-Z0-9\-_]+$/.test(nfts)) {
-					return _("NFTset name format error, format: [#[4|6]:[family#table#set]]");
+				if (!/^#[46]:[a-zA-Z0-9\-_]+#[a-zA-Z0-9\-_]+#[a-zA-Z0-9\-_]+$/.test(nfts)) {
+					return _("NFTset name format error, format: [#[46]:[family#table#set]]");
 				}
 			}
 
@@ -481,7 +481,7 @@ return view.extend({
 
 		// NFTset no speed.
 		o = s.taboption("advanced", form.Value, "nftset_no_speed", _("No Speed NFTset Name"),
-			_("Nftset name, Add domain result to nftset when speed check fails, format: [#[4|6]:[family#table#set]]"));
+			_("Nftset name, Add domain result to nftset when speed check fails, format: [#[46]:[family#table#set]]"));
 		o.rmempty = true;
 		o.datatype = "string";
 		o.validate = function (section_id, value) {
@@ -491,8 +491,8 @@ return view.extend({
 
 			const nftset = value.split(",")
 			for (const nfts of nftset) {
-				if (!/^#[4|6]:[a-zA-Z0-9\-_]+#[a-zA-Z0-9\-_]+#[a-zA-Z0-9\-_]+$/.test(nfts)) {
-					return _("NFTset name format error, format: [#[4|6]:[family#table#set]]");
+				if (!/^#[46]:[a-zA-Z0-9\-_]+#[a-zA-Z0-9\-_]+#[a-zA-Z0-9\-_]+$/.test(nfts)) {
+					return _("NFTset name format error, format: [#[46]:[family#table#set]]");
 				}
 			}
 
@@ -529,7 +529,7 @@ return view.extend({
 
 		// include config
 		download_files = uci.sections('smartdns', 'download-file');
-		o = s.taboption("advanced", form.DynamicList, "conf_files", _("Include Config Files<br>/etc/smartdns/conf.d"),
+		o = s.taboption("advanced", form.DynamicList, "conf_files", _("Include Config Files (/etc/smartdns/conf.d)"),
 			_("Include other config files from /etc/smartdns/conf.d or custom path, can be downloaded from the download page."));
 		for (const df of download_files) {
 			if (df.type === undefined) {
@@ -648,15 +648,15 @@ return view.extend({
 
 			const ipset = value.split(",")
 			for (const ips of ipset) {
-				if (!/^(#[4|6]:)?[a-zA-Z0-9\-_]+$/.test(ips)) {
-					return _("ipset name format error, format: [#[4|6]:]ipsetname");
+				if (!/^(#[46]:)?[a-zA-Z0-9\-_]+$/.test(ips)) {
+					return _("ipset name format error, format: [#[46]:]ipsetname");
 				}
 			}
 
 			return true;
 		}
 
-		o = s.taboption("seconddns", form.Value, "seconddns_nftset_name", _("NFTset Name"), _("NFTset name, format: [#[4|6]:[family#table#set]]"));
+		o = s.taboption("seconddns", form.Value, "seconddns_nftset_name", _("NFTset Name"), _("NFTset name, format: [#[46]:[family#table#set]]"));
 		o.rmempty = true;
 		o.datatype = "string";
 		o.validate = function (section_id, value) {
@@ -666,8 +666,8 @@ return view.extend({
 
 			const nftset = value.split(",")
 			for (const nfts of nftset) {
-				if (!/^#[4|6]:[a-zA-Z0-9\-_]+#[a-zA-Z0-9\-_]+#[a-zA-Z0-9\-_]+$/.test(nfts)) {
-					return _("NFTset name format error, format: [#[4|6]:[family#table#set]]");
+				if (!/^#[46]:[a-zA-Z0-9\-_]+#[a-zA-Z0-9\-_]+#[a-zA-Z0-9\-_]+$/.test(nfts)) {
+					return _("NFTset name format error, format: [#[46]:[family#table#set]]");
 				}
 			}
 
@@ -1229,8 +1229,8 @@ return view.extend({
 
 			const ipset = value.split(",")
 			for (const ips of ipset) {
-				if (!/^(#[4|6]:)?[a-zA-Z0-9\-_]+$/.test(ips)) {
-					return _("ipset name format error, format: [#[4|6]:]ipsetname");
+				if (!/^(#[46]:)?[a-zA-Z0-9\-_]+$/.test(ips)) {
+					return _("ipset name format error, format: [#[46]:]ipsetname");
 				}
 			}
 
@@ -1238,7 +1238,7 @@ return view.extend({
 		}
 
 		// NFTset name;
-		o = s.taboption("advanced", form.Value, "nftset_name", _("NFTset Name"), _("NFTset name, format: [#[4|6]:[family#table#set]]"));
+		o = s.taboption("advanced", form.Value, "nftset_name", _("NFTset Name"), _("NFTset name, format: [#[46]:[family#table#set]]"));
 		o.rmempty = true;
 		o.datatype = "string";
 		o.validate = function (section_id, value) {
@@ -1248,8 +1248,8 @@ return view.extend({
 
 			const nftset = value.split(",")
 			for (const nfts of nftset) {
-				if (!/^#[4|6]:[a-zA-Z0-9\-_]+#[a-zA-Z0-9\-_]+#[a-zA-Z0-9\-_]+$/.test(nfts)) {
-					return _("NFTset name format error, format: [#[4|6]:[family#table#set]]");
+				if (!/^#[46]:[a-zA-Z0-9\-_]+#[a-zA-Z0-9\-_]+#[a-zA-Z0-9\-_]+$/.test(nfts)) {
+					return _("NFTset name format error, format: [#[46]:[family#table#set]]");
 				}
 			}
 
@@ -1258,7 +1258,7 @@ return view.extend({
 
 		// include config
 		download_files = uci.sections('smartdns', 'download-file');
-		o = s.taboption("advanced", form.DynamicList, "conf_files", _("Include Config Files<br>/etc/smartdns/conf.d"),
+		o = s.taboption("advanced", form.DynamicList, "conf_files", _("Include Config Files (/etc/smartdns/conf.d)"),
 			_("Include other config files from /etc/smartdns/conf.d or custom path, can be downloaded from the download page."));
 		for (const df of download_files) {
 			if (df.type === undefined) {
@@ -1392,15 +1392,15 @@ return view.extend({
 
 			const ipset = value.split(",")
 			for (const ips of ipset) {
-				if (!/^(#[4|6]:)?[a-zA-Z0-9\-_]+$/.test(ips)) {
-					return _("ipset name format error, format: [#[4|6]:]ipsetname");
+				if (!/^(#[46]:)?[a-zA-Z0-9\-_]+$/.test(ips)) {
+					return _("ipset name format error, format: [#[46]:]ipsetname");
 				}
 			}
 
 			return true;
 		}
 
-		o = s.taboption("forwarding", form.Value, "nftset_name", _("NFTset Name"), _("NFTset name, format: [#[4|6]:[family#table#set]]"));
+		o = s.taboption("forwarding", form.Value, "nftset_name", _("NFTset Name"), _("NFTset name, format: [#[46]:[family#table#set]]"));
 		o.rmempty = true;
 		o.datatype = "string";
 		o.validate = function (section_id, value) {
@@ -1410,8 +1410,8 @@ return view.extend({
 
 			const nftset = value.split(",")
 			for (const nfts of nftset) {
-				if (!/^#[4|6]:[a-zA-Z0-9\-_]+#[a-zA-Z0-9\-_]+#[a-zA-Z0-9\-_]+$/.test(nfts)) {
-					return _("NFTset name format error, format: [#[4|6]:[family#table#set]]");
+				if (!/^#[46]:[a-zA-Z0-9\-_]+#[a-zA-Z0-9\-_]+#[a-zA-Z0-9\-_]+$/.test(nfts)) {
+					return _("NFTset name format error, format: [#[46]:[family#table#set]]");
 				}
 			}
 
@@ -1613,8 +1613,8 @@ return view.extend({
 
 			const ipset = value.split(",")
 			for (const ips of ipset) {
-				if (!/^(#[4|6]:)?[a-zA-Z0-9\-_]+$/.test(ips)) {
-					return _("ipset name format error, format: [#[4|6]:]ipsetname");
+				if (!/^(#[46]:)?[a-zA-Z0-9\-_]+$/.test(ips)) {
+					return _("ipset name format error, format: [#[46]:]ipsetname");
 				}
 			}
 
@@ -1622,7 +1622,7 @@ return view.extend({
 		}
 		so.modalonly = true;
 
-		so = ss.option(form.Value, "nftset_name", _("NFTset Name"), _("NFTset name, format: [#[4|6]:[family#table#set]]"));
+		so = ss.option(form.Value, "nftset_name", _("NFTset Name"), _("NFTset name, format: [#[46]:[family#table#set]]"));
 		so.rmempty = true;
 		so.datatype = "string";
 		so.modalonly = true;
@@ -1633,8 +1633,8 @@ return view.extend({
 
 			const nftset = value.split(",")
 			for (const nfts of nftset) {
-				if (!/^#[4|6]:[a-zA-Z0-9\-_]+#[a-zA-Z0-9\-_]+#[a-zA-Z0-9\-_]+$/.test(nfts)) {
-					return _("NFTset name format error, format: [#[4|6]:[family#table#set]]");
+				if (!/^#[46]:[a-zA-Z0-9\-_]+#[a-zA-Z0-9\-_]+#[a-zA-Z0-9\-_]+$/.test(nfts)) {
+					return _("NFTset name format error, format: [#[46]:[family#table#set]]");
 				}
 			}
 

@@ -141,7 +141,10 @@ set_main_dns()
 stop_main_dns()
 {
 	local norestart="$1"
-	hostip="$(uci -q get network.lan.ipaddr)"
+	# Keep this in sync with set_main_dns: the DHCP option is added without
+	# the netmask, so stripping it here is required to delete the entry again
+	# when ipaddr is configured as a CIDR address.
+	hostip="$(uci -q get network.lan.ipaddr | sed 's/\/.*//g')"
 	dnsmasq_port="$(uci -q get dhcp.@dnsmasq[0].port)"
 	redir_dns="$(uci -q get dhcp.@dnsmasq[0].old_dns_redirect)"
 	[ "$dnsmasq_port" != "0" ] && return
@@ -286,7 +289,14 @@ load_server()
 
 restart_crond()
 {
+	if [ ! -x /etc/init.d/cron ]; then
+		logger -t smartdns "cron is not available, auto update will not run"
+		return 0
+	fi
+
+	/etc/init.d/cron enable >/dev/null 2>&1
 	/etc/init.d/cron restart >/dev/null 2>&1
+	return 0
 }
 
 disable_auto_update()
@@ -400,7 +410,7 @@ load_client_rules()
 	}
 
 	config_get server_group "$section" "server_group" ""
-	[ ! -z "$server_group" ] && conf_append "nameserver $server_group"
+	[ ! -z "$server_group" ] && conf_append "nameserver" "$server_group"
 
 	config_get speed_check_mode "$section" "speed_check_mode" ""
 	[ ! -z "$speed_check_mode" ] && conf_append "speed-check-mode" "$speed_check_mode"
@@ -700,13 +710,16 @@ load_service()
 	config_get auto_update_week_time "$section" "auto_update_week_time" "*"
 	config_get auto_update_day_time "$section" "auto_update_day_time" "5"
 
-	config_get speed_check_mode "$section" "speed_check_mode" ""
+	# The fallbacks from here to the TTL block mirror the LuCI page defaults;
+	# the shipped /etc/config/smartdns only carries "enabled" and the upstream
+	# server sections.
+	config_get speed_check_mode "$section" "speed_check_mode" "tcp-syn:443,tcp-syn:80,ping"
 	[ ! -z "$speed_check_mode" ] && conf_append "speed-check-mode" "$speed_check_mode"
 
 	config_get dualstack_ip_selection "$section" "dualstack_ip_selection" "0"
 	[ "$dualstack_ip_selection" = "0" ] && conf_append "dualstack-ip-selection" "no"
 
-	config_get prefetch_domain "$section" "prefetch_domain" "0"
+	config_get prefetch_domain "$section" "prefetch_domain" "1"
 	[ "$prefetch_domain" = "1" ] && conf_append "prefetch-domain" "yes"
 
 	config_get serve_expired "$section" "serve_expired" "1"
@@ -716,7 +729,7 @@ load_service()
 		conf_append "serve-expired" "yes"
 	fi
 
-	config_get cache_size "$section" "cache_size" ""
+	config_get cache_size "$section" "cache_size" "8000"
 	[ -z "$cache_size" ] || conf_append "cache-size" "$cache_size"
 
 	config_get_bool resolve_local_hostnames "$section" "resolve_local_hostnames" "1"
@@ -787,11 +800,18 @@ load_service()
 	config_get audit_log_output_mode "$section" "audit_log_output_mode" ""
 	[ "$audit_log_output_mode" = "syslog" ] && conf_append "audit-syslog" "yes"
 
-	config_get response_mode "$section" "response_mode" ""
+	config_get response_mode "$section" "response_mode" "first-ping"
 	[ -z "$response_mode" ] || conf_append "response-mode" "$response_mode"
 
 	config_get_bool enable_auto_update "$section" "enable_auto_update" "0"
-	[ "$enabled" = "1" -a "$enable_auto_update" = "1" ] && enable_auto_update || disable_auto_update
+	# Do not use "A && B || C" here: a failing enable_auto_update (e.g. no
+	# cron daemon) would fall through to disable_auto_update and silently
+	# drop the crontab entry that was just written.
+	if [ "$enabled" = "1" ] && [ "$enable_auto_update" = "1" ]; then
+		enable_auto_update
+	else
+		disable_auto_update
+	fi
 
 	config_get_bool bind_device "$section" "bind_device" "0"
 	config_get bind_device_name "$section" "bind_device_name" "${lan_device}"
@@ -822,7 +842,7 @@ load_service()
 	config_get local_domain "$section" "local_domain" ""
 	[ -z "$local_domain" ] || conf_append "local-domain" "$local_domain"
 
-	config_get_bool mdns_lookup "$section" "mdns_lookup" "0"
+	config_get_bool mdns_lookup "$section" "mdns_lookup" "1"
 	[ "$mdns_lookup" = "1" ] && conf_append "mdns-lookup" "yes"
 
 	config_get redirect "$section" "redirect" ""

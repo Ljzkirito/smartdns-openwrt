@@ -373,7 +373,7 @@ load_service()
 	local section="$1"
 	local server_options=""
 	local adblock_set_name=""
-	local port server_mode auto_set_dnsmasq="0"
+	local port server_mode tcp_server auto_set_dnsmasq="0"
 	local old_mode old_port applied_mode=""
 	local speed_check_mode response_mode dualstack_ip_selection prefetch_domain serve_expired
 	local cache_size cache_file cache_persist resolve_local_hostnames mdns_lookup
@@ -440,16 +440,23 @@ load_service()
 	conf_append "server-name" "smartdns-lite"
 	conf_append "bind" "$(bind_address "$port")"
 
-	config_get speed_check_mode "$section" "speed_check_mode" ""
+	# Clients switch to TCP when a UDP reply is truncated (TC=1), so the
+	# listener is enabled by default, like the full package.
+	config_get_bool tcp_server "$section" "tcp_server" "1"
+	[ "$tcp_server" = "0" ] || conf_append "bind-tcp" "$(bind_address "$port")"
+
+	# The fallbacks below mirror the LuCI page defaults; the shipped
+	# /etc/config/smartdns-lite only carries "enabled" and the upstream servers.
+	config_get speed_check_mode "$section" "speed_check_mode" "tcp-syn:443,tcp-syn:80,ping"
 	[ -z "$speed_check_mode" ] || conf_append "speed-check-mode" "$speed_check_mode"
 
-	config_get response_mode "$section" "response_mode" ""
+	config_get response_mode "$section" "response_mode" "first-ping"
 	[ -z "$response_mode" ] || conf_append "response-mode" "$response_mode"
 
 	config_get_bool dualstack_ip_selection "$section" "dualstack_ip_selection" "1"
 	[ "$dualstack_ip_selection" = "0" ] && conf_append "dualstack-ip-selection" "no"
 
-	config_get_bool prefetch_domain "$section" "prefetch_domain" "0"
+	config_get_bool prefetch_domain "$section" "prefetch_domain" "1"
 	[ "$prefetch_domain" = "0" ] || conf_append "prefetch-domain" "yes"
 
 	config_get_bool serve_expired "$section" "serve_expired" "1"
@@ -459,7 +466,7 @@ load_service()
 		conf_append "serve-expired" "yes"
 	fi
 
-	config_get cache_size "$section" "cache_size" ""
+	config_get cache_size "$section" "cache_size" "8000"
 	[ -z "$cache_size" ] || conf_append "cache-size" "$cache_size"
 
 	config_get_bool cache_persist "$section" "cache_persist" "1"
@@ -481,7 +488,7 @@ load_service()
 		[ -z "$odhcpd_lease_file" ] || conf_append "odhcpd-lease-file" "$odhcpd_lease_file"
 	fi
 
-	config_get_bool mdns_lookup "$section" "mdns_lookup" "0"
+	config_get_bool mdns_lookup "$section" "mdns_lookup" "1"
 	[ "$mdns_lookup" = "0" ] || conf_append "mdns-lookup" "yes"
 
 	config_get_bool force_aaaa_soa "$section" "force_aaaa_soa" "0"

@@ -169,24 +169,12 @@ return view.extend({
 		s.tab('custom', _('Custom Settings'));
 
 		///////////////////////////////////////
-		// Basic Settings
+		// Basic Settings: service
 		///////////////////////////////////////
 		o = s.taboption('settings', form.Flag, 'enabled', _('Enable'),
 			_('Enable or disable smartdns server'));
 		o.rmempty = false;
 		o.default = o.disabled;
-
-		o = s.taboption('settings', form.DynamicList, 'servers', _('Upstream Server'),
-			_('Upstream servers, format: [udp://|tcp://|tls://|https://|quic://|h3://][ip] [options].'));
-		o.rmempty = true;
-		o.validate = validateServer;
-
-		o = s.taboption('settings', form.FileUpload, 'ad_block_file', _('AD Block Domain List File'),
-			_('Set the file for blocking ad domain names.'));
-		o.rmempty = true;
-		o.datatype = 'file';
-		o.editable = true;
-		o.root_directory = '/etc/smartdns-lite/domain-set';
 
 		o = s.taboption('settings', form.ListValue, 'server_mode', _('DNS Server Mode'),
 			_('Smartdns server mode.'));
@@ -204,8 +192,55 @@ return view.extend({
 		o.depends('server_mode', 'upstream');
 		o.depends('server_mode', 'dnsmasq_upstream');
 
+		o = s.taboption('settings', form.Flag, 'tcp_server', _('TCP Server'),
+			_('Enable TCP DNS Server'));
+		o.rmempty = false;
+		o.default = o.enabled;
+
 		///////////////////////////////////////
-		// Advanced Settings / Resolver and Cache
+		// Basic Settings: upstream and block list
+		///////////////////////////////////////
+		o = s.taboption('settings', form.DynamicList, 'servers', _('Upstream Server'),
+			_('Upstream servers, format: [udp://|tcp://|tls://|https://|quic://|h3://][ip] [options].'));
+		o.rmempty = true;
+		o.validate = validateServer;
+
+		o = s.taboption('settings', form.FileUpload, 'ad_block_file', _('AD Block Domain List File'),
+			_('Set the file for blocking ad domain names.'));
+		o.rmempty = true;
+		o.datatype = 'file';
+		o.root_directory = '/etc/smartdns-lite/domain-set';
+
+		///////////////////////////////////////
+		// Basic Settings: WebUI plugin
+		///////////////////////////////////////
+		if (hasUi || uci.get_first('smartdns-lite', 'smartdns-lite', 'ui') === '1') {
+			o = s.taboption('settings', form.Flag, 'ui', _('Enable WebUI'),
+				_('Enable or disable smartdns webui plugin.'));
+			o.rmempty = false;
+			o.default = o.disabled;
+
+			o = s.taboption('settings', form.Value, 'ui_port', _('WebUI Port'),
+				_('WebUI server port.'));
+			o.placeholder = 6080;
+			o.datatype = 'port';
+			o.depends('ui', '1');
+
+			o = s.taboption('settings', form.Value, 'ui_data_dir', _('WebUI Data Dir'),
+				_('Directory for storing the webui database.'));
+			o.placeholder = '/var/lib/smartdns-lite';
+			o.datatype = 'string';
+			o.depends('ui', '1');
+
+			o = s.taboption('settings', form.Value, 'ui_log_max_age', _('WebUI Log Retention'),
+				_('Number of days to retain webui logs.'));
+			o.placeholder = 30;
+			o.datatype = 'uinteger';
+			o.depends('ui', '1');
+		}
+
+		///////////////////////////////////////
+		// Advanced Settings: resolver and cache
 		///////////////////////////////////////
 		o = s.taboption('advanced', form.Value, 'speed_check_mode', _('Speed Check Mode'),
 			_('Smartdns speed check mode.'));
@@ -263,6 +298,7 @@ return view.extend({
 		o.rmempty = false;
 		o.default = o.enabled;
 
+		// cache
 		o = s.taboption('advanced', form.Flag, 'prefetch_domain', _('Domain prefetch'),
 			_('Enable domain prefetch, accelerate domain response speed.'));
 		o.rmempty = true;
@@ -291,6 +327,7 @@ return view.extend({
 		o.rmempty = true;
 		o.depends('cache_persist', '1');
 
+		// local hostnames
 		o = s.taboption('advanced', form.Flag, 'resolve_local_hostnames', _('Resolve Local Hostnames'),
 			_('Resolve local hostnames by reading Dnsmasq or odhcpd lease files.'));
 		o.rmempty = false;
@@ -301,6 +338,7 @@ return view.extend({
 		o.rmempty = true;
 		o.default = o.enabled;
 
+		// SOA
 		o = s.taboption('advanced', form.Flag, 'force_aaaa_soa', _('Force AAAA SOA'),
 			_('Force AAAA SOA.'));
 		o.rmempty = true;
@@ -311,6 +349,7 @@ return view.extend({
 		o.rmempty = false;
 		o.default = o.enabled;
 
+		// TTL
 		o = s.taboption('advanced', form.Value, 'rr_ttl', _('Domain TTL'),
 			_('TTL for all domain result.'));
 		o.rmempty = true;
@@ -320,39 +359,10 @@ return view.extend({
 		o.rmempty = true;
 		o.placeholder = '600';
 		o.default = 600;
-		o.optional = true;
 
 		o = s.taboption('advanced', form.Value, 'rr_ttl_max', _('Domain TTL Max'),
 			_('Maximum TTL for all domain result.'));
 		o.rmempty = true;
-
-		///////////////////////////////////////
-		// WebUI
-		///////////////////////////////////////
-		if (hasUi || uci.get_first('smartdns-lite', 'smartdns-lite', 'ui') === '1') {
-			o = s.taboption('settings', form.Flag, 'ui', _('Enable WebUI'),
-				_('Enable or disable smartdns webui plugin.'));
-			o.rmempty = false;
-			o.default = o.disabled;
-
-			o = s.taboption('settings', form.Value, 'ui_port', _('WebUI Port'),
-				_('WebUI server port.'));
-			o.placeholder = 6080;
-			o.datatype = 'port';
-			o.depends('ui', '1');
-
-			o = s.taboption('settings', form.Value, 'ui_data_dir', _('WebUI Data Dir'),
-				_('Directory for storing the webui database.'));
-			o.placeholder = '/var/lib/smartdns-lite';
-			o.datatype = 'string';
-			o.depends('ui', '1');
-
-			o = s.taboption('settings', form.Value, 'ui_log_max_age', _('WebUI Log Retention'),
-				_('Number of days to retain webui logs.'));
-			o.placeholder = 30;
-			o.datatype = 'uinteger';
-			o.depends('ui', '1');
-		}
 
 		///////////////////////////////////////
 		// Parental Control Settings
@@ -380,7 +390,6 @@ return view.extend({
 			_('Client address list file, one IP address, CIDR or MAC address per line.'));
 		o.rmempty = true;
 		o.datatype = 'file';
-		o.editable = true;
 		o.root_directory = '/etc/smartdns-lite/ip-set';
 
 		o = s.taboption('parental', form.DynamicList, 'pc_servers', _('Parental Control Upstream Server'),
@@ -392,7 +401,6 @@ return view.extend({
 			_('Block Domain List File for Parental Control.'));
 		o.rmempty = true;
 		o.datatype = 'file';
-		o.editable = true;
 		o.root_directory = '/etc/smartdns-lite/domain-set';
 
 		///////////////////////////////////////
@@ -407,7 +415,6 @@ return view.extend({
 			_('Upload domain list file for matching these rules, if not specified, the rules will be applied to all domains.'));
 		o.rmempty = true;
 		o.datatype = 'file';
-		o.editable = true;
 		o.root_directory = '/etc/smartdns-lite/domain-set';
 
 		o = s.taboption('rules', form.DynamicList, 'rules_servers', _('Upstream Server'),
@@ -477,8 +484,8 @@ return view.extend({
 				return true;
 
 			for (const ipset of value.split(',')) {
-				if (!/^(#[4|6]:)?[a-zA-Z0-9\-_]+$/.test(ipset))
-					return _('ipset name format error, format: [#[4|6]:]ipsetname');
+				if (!/^(#[46]:)?[a-zA-Z0-9\-_]+$/.test(ipset))
+					return _('ipset name format error, format: [#[46]:]ipsetname');
 			}
 
 			return true;
@@ -486,7 +493,7 @@ return view.extend({
 		o.depends('use_internal_rules', '0');
 
 		o = s.taboption('rules', form.Value, 'rules_nftset_name', _('NFTset Name'),
-			_('NFTset name, format: [#[4|6]:[family#table#set]]'));
+			_('NFTset name, format: [#[46]:[family#table#set]]'));
 		o.rmempty = true;
 		o.datatype = 'string';
 		o.validate = function (section_id, value) {
@@ -494,8 +501,8 @@ return view.extend({
 				return true;
 
 			for (const nftset of value.split(',')) {
-				if (!/^#[4|6]:[a-zA-Z0-9\-_]+#[a-zA-Z0-9\-_]+#[a-zA-Z0-9\-_]+$/.test(nftset))
-					return _('NFTset name format error, format: [#[4|6]:[family#table#set]]');
+				if (!/^#[46]:[a-zA-Z0-9\-_]+#[a-zA-Z0-9\-_]+#[a-zA-Z0-9\-_]+$/.test(nftset))
+					return _('NFTset name format error, format: [#[46]:[family#table#set]]');
 			}
 
 			return true;
@@ -554,6 +561,7 @@ return view.extend({
 			});
 		};
 
+		// log
 		o = s.taboption('custom', form.ListValue, 'log_level', _('Log Level'));
 		o.rmempty = true;
 		o.default = 'off';
@@ -586,6 +594,7 @@ return view.extend({
 		o.placeholder = '/var/log/smartdns/smartdns.log';
 		o.depends('log_output_mode', 'file');
 
+		// audit log
 		o = s.taboption('custom', form.Flag, 'enable_audit_log', _('Enable Audit Log'));
 		o.rmempty = true;
 		o.default = o.disabled;
@@ -612,6 +621,7 @@ return view.extend({
 		o.placeholder = '/var/log/smartdns/smartdns-audit.log';
 		o.depends({ enable_audit_log: '1', audit_log_output_mode: 'file' });
 
+		// links and service actions
 		o = s.taboption('custom', form.Button, 'web');
 		o.title = _('SmartDNS official website');
 		o.inputtitle = _('open website');

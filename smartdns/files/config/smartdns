@@ -1,14 +1,10 @@
 
 config smartdns
 	option enabled '0'
-	option ui '0'
-	option cache_size '8000'
-	option speed_check_mode 'tcp-syn:443,tcp-syn:80,ping'
-	option response_mode 'first-ping'
-	option tcp_server '0'
-	option prefetch_domain '1'
-	option mdns_lookup '1'
 
+# Placeholder for the "Domain Rules" page: the LuCI form needs at least one
+# section of this type to render its tabs, the init script recreates it when
+# it is missing.
 config domain-rule
 
 config server

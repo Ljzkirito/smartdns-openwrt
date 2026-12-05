@@ -1,17 +1,23 @@
 {
 	"luci-app-smartdns-lite": {
-		"description": "Grant access to the ucode LuCI app smartdns lite",
+		"description": "Grant access to LuCI app smartdns lite",
 		"read": {
-			"uci": [ "smartdns-lite", "dhcp" ],
+			"cgi-io": [ "exec" ],
 			"file": {
+				"/etc/smartdns-lite/*": [ "read" ],
 				"/usr/lib/smartdns_ui.so": [ "read" ]
-			}
+			},
+			"ubus": {
+				"service": [ "list" ]
+			},
+			"uci": [ "smartdns-lite", "dhcp" ]
 		},
 		"write": {
-			"uci": [ "smartdns-lite" ],
 			"file": {
-				"/etc/smartdns-lite/*": [ "write" ]
-			}
+				"/etc/smartdns-lite/*": [ "write" ],
+				"/etc/init.d/smartdns-lite restart": [ "exec" ]
+			},
+			"uci": [ "smartdns-lite" ]
 		}
 	}
 }

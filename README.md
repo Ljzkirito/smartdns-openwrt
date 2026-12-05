@@ -1,6 +1,6 @@
 # smartdns-openwrt
 
-面向 **OpenWrt 24.10 / 25.12 / main 及以上版本** 的 smartdns 打包仓库，仅支持 **firewall4**，包含 `smartdns-lite`（二进制与精简配置）、Web 面板以及基于 **ucode** 的精简版 LuCI 应用。服务端、Web 面板与 LuCI 页面拆分为独立软件包，可分别安装、升级。
+面向 **OpenWrt 24.10 / 25.12 / main 及以上版本** 的 smartdns 打包仓库，仅支持 **firewall4**，包含 `smartdns-lite`（二进制与精简配置）、Web 面板以及精简版 LuCI 应用（JS 视图）。服务端、Web 面板与 LuCI 页面拆分为独立软件包，可分别安装、升级。
 
 本仓库只提供一个 LuCI 应用：`luci-app-smartdns-lite`。旧版完整版 LuCI 应用与完整版配置包均已移除，只保留精简版的服务配置与页面。
 
@@ -11,9 +11,9 @@
 | `smartdns-lite` | 主程序 `/usr/sbin/smartdns`、独立 init 脚本 `/etc/init.d/smartdns-lite`、`/etc/config/smartdns-lite`、`/etc/smartdns-lite/custom.conf` 与 `domain-set`/`ip-set` 目录 | `libc`、`libpthread`、`zlib`、`firewall4`；系统 OpenSSL < 3.5 时加 `smartdns-openssl3`，≥ 3.5 时加 `libopenssl` |
 | `smartdns-openssl3` | OpenSSL 3 运行库：`/usr/lib/smartdns/libssl.so.3`、`libcrypto.so.3`（隐藏包，系统 OpenSSL < 3.5 时安装） | `libc` |
 | `smartdns-ui` | Web 面板：`/usr/lib/smartdns_ui.so` 与 `/usr/share/smartdns/wwwroot` | `smartdns-lite` |
-| `luci-app-smartdns-lite` | 精简版 LuCI 页面（ucode 模板、ucode 控制器、中文翻译、菜单、ACL） | `luci-base`、`smartdns-lite`，可选 `smartdns-ui` |
+| `luci-app-smartdns-lite` | 精简版 LuCI 页面（JS 视图、中文翻译、菜单、ACL） | `smartdns-lite`，可选 `smartdns-ui` |
 
-`smartdns-lite` 同时包含二进制、init 脚本与配置文件；LuCI 应用只包含页面资源，不再包含任何 JS 视图文件。
+`smartdns-lite` 同时包含二进制、init 脚本与配置文件；LuCI 应用只包含页面资源（JS 视图、翻译、菜单、ACL）。
 
 精简版由自己的 init 直接启动独立的 `smartdns-lite` 实例，不提供完整版的 `/etc/init.d/smartdns` 与 `/etc/config/smartdns`。
 
@@ -61,7 +61,7 @@ server 119.29.29.29 -bootstrap-dns
 
 `luci-app-smartdns-lite` 是面向“只做国内分流 / 分流域名”场景的精简配置页面，核心与配置由 `smartdns-lite` 提供，本包只包含页面资源。
 
-页面已用 **ucode** 重构：表单由 `ucode/template/smartdns-lite/index.ut` 在服务端渲染，保存、文件上传、状态查询和重启由 `ucode/controller/smartdns_lite.uc` 处理。仓库中不再有 `htdocs/luci-static/resources/view/` 下的 JS 视图；页面只保留少量内联脚本用于标签页切换、动态列表增删和状态轮询。
+页面使用 LuCI 的 JS 视图：`htdocs/luci-static/resources/view/smartdns-lite/smartdns-lite.js` 通过 `form.Map` / CBI 在浏览器端渲染，配置读写、文件上传、状态查询与服务重启均走 LuCI 标准 UCI / RPC 接口。
 
 精简版**不依赖** `/etc/init.d/smartdns`：它的 init 脚本把页面设置生成为完整的 `/var/etc/smartdns/smartdns-lite.conf`，以 procd 服务 `smartdns-lite` 启动独立的 smartdns 实例，不写入 `smartdns` 的 UCI 配置，也不调用完整版的 init。三种模式的行为：
 
@@ -84,8 +84,8 @@ server 119.29.29.29 -bootstrap-dns
 ## 兼容性
 
 - **系统**：仅面向 OpenWrt **24.10 / 25.12 / main 及以上版本**，且使用 **firewall4**；不再支持 iptables/ip6tables/ipset。
-- **LuCI**：ucode 模板与控制器需要支持 ucode 的 LuCI（OpenWrt 24.10 及以上）。旧版 21.02 的 JS/Lua 视图接口不再适用。
-- **前端**：页面主体由服务端渲染，仅使用少量现代 DOM API（`fetch`、`querySelectorAll`、`closest`、`cloneNode`）实现标签页、动态列表与状态轮询；请使用 Chrome/Edge 80+、Firefox 74+、Safari 13.1+，不支持 IE。
+- **LuCI**：页面为 LuCI JS 视图（CBI），使用 `form.Map`、`form.Value`、`form.Flag`、`form.DynamicList`、`form.FileUpload`、`form.SectionValue`、`form.GridSection` 等标准接口，OpenWrt 24.10 及以上可用。
+- **前端**：页面使用 ES2020（可选链 `?.`、空值合并 `??`），在 LuCI 中不做转译。请使用 Chrome/Edge 80+、Firefox 74+、Safari 13.1+；不支持 IE。
 - **Shell**：精简版 init 脚本为 POSIX sh（busybox ash），无 bash 语法；TPROXY 规则由 `nft` 创建与清理，随 `firewall4` 依赖安装，不再调用 `iptables`/`ip6tables`/`ipset`；下载列表功能依赖 `wget`（HTTPS 链接需带 libustream 的 busybox wget 或 wget-ssl）。
 - **构建**：`rules.mk` 强制使用 bash；init 脚本由 `smartdns-lite` 以 `INSTALL_BIN` 安装为 0755，不依赖仓库检出时的文件权限位。
 
@@ -125,7 +125,7 @@ opkg upgrade smartdns-lite luci-app-smartdns-lite
 ## 构建
 
 ```sh
-# 在支持 ucode 的 OpenWrt 源码树中（24.10 / 25.12 / main 及以上）
+# 在 OpenWrt 源码树中（24.10 / 25.12 / main 及以上）
 ln -s /path/to/smartdns-openwrt/smartdns feeds/package/smartdns
 ln -s /path/to/smartdns-openwrt/luci-app-smartdns-lite feeds/luci/applications/luci-app-smartdns-lite
 

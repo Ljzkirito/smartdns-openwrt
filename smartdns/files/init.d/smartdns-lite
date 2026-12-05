@@ -453,7 +453,7 @@ load_service()
 	config_get response_mode "$section" "response_mode" "first-ping"
 	[ -z "$response_mode" ] || conf_append "response-mode" "$response_mode"
 
-	config_get_bool dualstack_ip_selection "$section" "dualstack_ip_selection" "1"
+	config_get_bool dualstack_ip_selection "$section" "dualstack_ip_selection" "0"
 	[ "$dualstack_ip_selection" = "0" ] && conf_append "dualstack-ip-selection" "no"
 
 	config_get_bool prefetch_domain "$section" "prefetch_domain" "1"
@@ -469,7 +469,7 @@ load_service()
 	config_get cache_size "$section" "cache_size" "8000"
 	[ -z "$cache_size" ] || conf_append "cache-size" "$cache_size"
 
-	config_get_bool cache_persist "$section" "cache_persist" "1"
+	config_get_bool cache_persist "$section" "cache_persist" "0"
 	config_get cache_file "$section" "cache_file" "${SMARTDNS_CONF_DIR}/smartdns.cache"
 	if [ "$cache_persist" = "1" ]; then
 		conf_append "cache-persist" "yes"

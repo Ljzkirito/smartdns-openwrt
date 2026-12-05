@@ -19,7 +19,7 @@ msgstr "未运行"
 
 #: smartdns-lite.js:69
 msgid "Please check the system logs and check if the configuration is valid."
-msgstr "请检查系统日志，并检查配置是否合法。"
+msgstr "请检查系统日志并确认配置是否有效。"
 
 #: smartdns-lite.js:74
 msgid "RUNNING"
@@ -47,11 +47,11 @@ msgstr "SmartDNS Lite"
 
 #: smartdns-lite.js:138
 msgid "A local SmartDNS server for lite users."
-msgstr "面向轻量用户的本地 SmartDNS 服务。"
+msgstr "面向轻量用户的本地 SmartDNS 服务器。"
 
 #: smartdns-lite.js:154
 msgid "Collecting data ..."
-msgstr "正在收集数据 ..."
+msgstr "正在收集数据…"
 
 #: smartdns-lite.js:160
 msgid "Settings"
@@ -59,7 +59,7 @@ msgstr "设置"
 
 #: smartdns-lite.js:163
 msgid "Basic Settings"
-msgstr "基础设置"
+msgstr "基本设置"
 
 #: smartdns-lite.js:164
 msgid "Advanced Settings"
@@ -91,7 +91,7 @@ msgstr "启用"
 
 #: smartdns-lite.js:175
 msgid "Enable or disable smartdns server"
-msgstr "启用或禁用 SmartDNS 服务"
+msgstr "启用或禁用 SmartDNS 服务。"
 
 #: smartdns-lite.js:203
 msgid "Upstream Server"
@@ -111,7 +111,7 @@ msgstr "设置用于屏蔽广告域名的文件。"
 
 #: smartdns-lite.js:179
 msgid "DNS Server Mode"
-msgstr "DNS 服务模式"
+msgstr "DNS 服务器模式"
 
 #: smartdns-lite.js:180
 msgid "Smartdns server mode."
@@ -119,11 +119,11 @@ msgstr "SmartDNS 服务模式。"
 
 #: smartdns-lite.js:182
 msgid "Main DNS Server"
-msgstr "主 DNS 服务"
+msgstr "主 DNS 服务器"
 
 #: smartdns-lite.js:183
 msgid "Upstream DNS Server"
-msgstr "上游 DNS 服务"
+msgstr "上游 DNS 服务器"
 
 #: smartdns-lite.js:184
 msgid "Dnsmasq Upstream Server"
@@ -131,7 +131,7 @@ msgstr "Dnsmasq 上游服务器"
 
 #: smartdns-lite.js:186
 msgid "DNS Server Port"
-msgstr "DNS 服务端口"
+msgstr "DNS 服务器端口"
 
 #: smartdns-lite.js:187
 msgid "Smartdns server port."
@@ -167,7 +167,7 @@ msgstr "TCP 端口号为空"
 
 #: smartdns-lite.js:275
 msgid "TCP SYN port is empty"
-msgstr "TCP SYN端口号为空"
+msgstr "TCP SYN 端口号为空"
 
 #: smartdns-lite.js:280
 msgid "Speed check mode is invalid."
@@ -179,7 +179,7 @@ msgstr "响应模式"
 
 #: smartdns-lite.js:287
 msgid "Smartdns response mode, First Ping: return the first ping IP, Fastest IP: return the fastest IP, Fastest Response: return the fastest DNS response."
-msgstr "SmartDNS 响应模式，最快 Ping：返回最早有 ping 结果的 IP，速度适中；最快 IP：返回最快 IP，查询请求可能延长；最快响应：返回最快响应的结果，查询请求时间短。"
+msgstr "SmartDNS 响应模式：最快 Ping 返回最先 ping 通的 IP，最快 IP 返回测速最快的 IP，最快响应返回响应最快的 DNS 结果。"
 
 #: smartdns-lite.js:292
 msgid "First Ping"
@@ -215,7 +215,7 @@ msgstr "缓存过期服务"
 
 #: smartdns-lite.js:308
 msgid "Attempts to serve old responses from cache with a TTL of 0 in the response without waiting for the actual resolution to finish."
-msgstr "查询性能优化，有请求时尝试回应 TTL 为 0 的过期记录，以避免查询等待。"
+msgstr "尝试从缓存返回过期结果（TTL 置 0），而不等待实际解析完成。"
 
 #: smartdns-lite.js:312
 msgid "Cache Size"
@@ -223,7 +223,7 @@ msgstr "缓存大小"
 
 #: smartdns-lite.js:313
 msgid "DNS domain result cache size"
-msgstr "缓存 DNS 的结果，缓存大小，配置零则不缓存。"
+msgstr "DNS 结果缓存条数，设为 0 表示不缓存。"
 
 #: smartdns-lite.js:318
 msgid "Cache Persist"
@@ -231,7 +231,7 @@ msgstr "持久化缓存"
 
 #: smartdns-lite.js:319
 msgid "Write cache to disk on exit and load on startup."
-msgstr "退出时保存 Cache 到磁盘，启动时加载。"
+msgstr "退出时把缓存写入磁盘，启动时加载。"
 
 #: smartdns-lite.js:323
 msgid "Cache File"
@@ -263,7 +263,7 @@ msgstr "强制 AAAA SOA"
 
 #: smartdns-lite.js:343
 msgid "Force AAAA SOA."
-msgstr "强制 AAAA SOA。"
+msgstr "强制 AAAA 查询返回 SOA。"
 
 #: smartdns-lite.js:347
 msgid "Force HTTPS SOA"
@@ -271,7 +271,7 @@ msgstr "强制 HTTPS SOA"
 
 #: smartdns-lite.js:348
 msgid "Force HTTPS SOA."
-msgstr "强制 HTTPS SOA。"
+msgstr "强制 HTTPS 查询返回 SOA。"
 
 #: smartdns-lite.js:353
 msgid "Domain TTL"
@@ -343,7 +343,7 @@ msgstr "客户端地址"
 
 #: smartdns-lite.js:385
 msgid "If a client address is specified, only that client will apply this rule. You can enter an IP address, such as 1.2.3.4, or a MAC address, such as aa:bb:cc:dd:ee:ff."
-msgstr "指定客户端地址后，仅该客户端应用此规则。可输入 IP 地址（如 1.2.3.4）或 MAC 地址（如 aa:bb:cc:dd:ee:ff）。"
+msgstr "指定客户端地址后，仅该客户端应用此规则。可填写 IP 地址（如 1.2.3.4）或 MAC 地址（如 aa:bb:cc:dd:ee:ff）。"
 
 #: smartdns-lite.js:389
 msgid "Client Address File"
@@ -455,7 +455,7 @@ msgstr "IP 地址映射，将所有 CloudFlare CDN IP 映射到指定 IP，可�
 
 #: smartdns-lite.js:551
 msgid "smartdns custom settings"
-msgstr "SmartDNS 自定义设置"
+msgstr "SmartDNS 自定义设置（直接写入 custom.conf）。"
 
 #: smartdns-lite.js:565
 msgid "Log Level"

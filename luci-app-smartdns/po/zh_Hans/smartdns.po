@@ -27,11 +27,11 @@ msgstr "未运行"
 
 #: smartdns.js:79
 msgid "Please check the system logs and check if the configuration is valid."
-msgstr "请检查系统日志，并检查配置是否合法。"
+msgstr "请检查系统日志并确认配置是否有效。"
 
 #: smartdns.js:91
 msgid "Dnsmasq Forwarded To Smartdns Failure"
-msgstr "重定向 Dnsmasq 到 SmartDNS 失败"
+msgstr "Dnsmasq 转发至 SmartDNS 失败"
 
 #: smartdns.js:120
 msgid "SmartDNS"
@@ -65,7 +65,7 @@ msgstr "第二 DNS 服务器"
 
 #: smartdns.js:159
 msgid "DNS64 Server Settings"
-msgstr "DNS64 服务器配置"
+msgstr "DNS64 服务器设置"
 
 #: smartdns.js:160
 msgid "Download Files Setting"
@@ -93,7 +93,7 @@ msgstr "启用"
 
 #: smartdns.js:167
 msgid "Enable or disable smartdns server"
-msgstr "启用或禁用 SmartDNS 服务"
+msgstr "启用或禁用 SmartDNS 服务。"
 
 #: smartdns.js:172
 msgid "Server Name"
@@ -178,7 +178,7 @@ msgstr "TCP 端口号为空"
 
 #: smartdns.js:258 smartdns.js:1178 smartdns.js:1348 smartdns.js:1583
 msgid "TCP SYN port is empty"
-msgstr "TCP SYN端口号为空"
+msgstr "TCP SYN 端口号为空"
 
 #: smartdns.js:263 smartdns.js:1183 smartdns.js:1353 smartdns.js:1588
 msgid "Speed check mode is invalid."
@@ -222,7 +222,7 @@ msgstr "DOT 服务器"
 
 #: smartdns.js:285
 msgid "Enable DOT DNS Server"
-msgstr "启用 DOT 服务器"
+msgstr "启用 DOT 服务器。"
 
 #: smartdns.js:289
 msgid "DOT Server Port"
@@ -238,7 +238,7 @@ msgstr "DOH 服务器"
 
 #: smartdns.js:297
 msgid "Enable DOH DNS Server"
-msgstr "启用 DOH 服务器"
+msgstr "启用 DOH 服务器。"
 
 #: smartdns.js:301
 msgid "DOH Server Port"
@@ -328,7 +328,7 @@ msgstr "缓存大小"
 
 #: smartdns.js:363
 msgid "DNS domain result cache size"
-msgstr "缓存 DNS 的结果，缓存大小，配置零则不缓存。"
+msgstr "DNS 结果缓存条数，设为 0 表示不缓存。"
 
 #: smartdns.js:367
 msgid "Cache Persist"
@@ -336,7 +336,7 @@ msgstr "持久化缓存"
 
 #: smartdns.js:367
 msgid "Write cache to disk on exit and load on startup."
-msgstr "退出时保存 Cache 到磁盘，启动时加载。"
+msgstr "退出时把缓存写入磁盘，启动时加载。"
 
 #: smartdns.js:372
 msgid "Resolve Local Hostnames"
@@ -357,20 +357,20 @@ msgstr "使用 mDNS 协议解析本地网络主机名。"
 #: smartdns.js:382 smartdns.js:600 smartdns.js:1196 smartdns.js:1369
 #: smartdns.js:1594
 msgid "Force AAAA SOA"
-msgstr "停用 IPv6 地址解析"
+msgstr "强制 AAAA SOA"
 
 #: smartdns.js:382 smartdns.js:600 smartdns.js:1196 smartdns.js:1369
 #: smartdns.js:1594
 msgid "Force AAAA SOA."
-msgstr "停用 IPv6 地址解析。"
+msgstr "强制 AAAA 查询返回 SOA。"
 
 #: smartdns.js:387 smartdns.js:605 smartdns.js:1201
 msgid "Force HTTPS SOA"
-msgstr "停用 HTTPS 记录解析"
+msgstr "强制 HTTPS SOA"
 
 #: smartdns.js:387 smartdns.js:605 smartdns.js:1201
 msgid "Force HTTPS SOA."
-msgstr "停用 HTTPS 记录解析。"
+msgstr "强制 HTTPS 查询返回 SOA。"
 
 #: smartdns.js:392 smartdns.js:613 smartdns.js:1206 smartdns.js:1373
 #: smartdns.js:1600
@@ -389,11 +389,11 @@ msgstr "IPset 名称格式错误，格式：[#[46]:]ipsetname"
 
 #: smartdns.js:412
 msgid "No Speed IPset Name"
-msgstr "无速度时 IPset 名称"
+msgstr "测速失败时写入的 IPset 名称"
 
 #: smartdns.js:413
 msgid "Ipset name, Add domain result to ipset when speed check fails."
-msgstr "IPset 名称，当测速失败时，将查询到的结果添加到对应的 IPset 集合中。"
+msgstr "IPset 名称；测速失败时将域名结果写入该 IPset。"
 
 #: smartdns.js:433 smartdns.js:632 smartdns.js:1226 smartdns.js:1392
 #: smartdns.js:1606
@@ -412,7 +412,7 @@ msgstr "NFTset 名称格式错误，格式：[#[46]:[family#table#set]]"
 
 #: smartdns.js:453
 msgid "No Speed NFTset Name"
-msgstr "无速度时 NFTset 名称"
+msgstr "测速失败时写入的 NFTset 名称"
 
 #: smartdns.js:454
 msgid ""
@@ -446,7 +446,7 @@ msgstr "所有域名的最大 TTL 值。"
 
 #: smartdns.js:491
 msgid "Reply Domain TTL Max"
-msgstr "回应的域名 TTL 最大值"
+msgstr "响应 TTL 最大值"
 
 #: smartdns.js:492
 msgid "Reply maximum TTL for all domain result."
@@ -483,7 +483,7 @@ msgstr "包含 hosts 文件。"
 
 #: smartdns.js:536
 msgid "Enable or disable second DNS server."
-msgstr "是否启用第二 DNS 服务器。"
+msgstr "启用或禁用第二 DNS 服务器。"
 
 #: smartdns.js:541
 msgid "Smartdns local server port"
@@ -516,7 +516,7 @@ msgstr "跳过 address 规则。"
 
 #: smartdns.js:572
 msgid "Skip Nameserver Rule"
-msgstr "跳过 Nameserver 规则"
+msgstr "跳过 nameserver 规则"
 
 #: smartdns.js:573
 msgid "Skip nameserver rules."
@@ -548,11 +548,11 @@ msgstr "跳过双栈优选。"
 
 #: smartdns.js:595
 msgid "Skip Cache"
-msgstr "跳过 Cache"
+msgstr "跳过缓存"
 
 #: smartdns.js:595
 msgid "Skip Cache."
-msgstr "跳过 Cache。"
+msgstr "跳过缓存。"
 
 #: smartdns.js:609
 msgid "Skip IP Alias"
@@ -568,7 +568,7 @@ msgstr "启用自动更新"
 
 #: smartdns.js:668
 msgid "Enable daily (weekly) auto update."
-msgstr "启用每日（每周）自动更新"
+msgstr "启用每日（每周）自动更新。"
 
 #: smartdns.js:673
 msgid "Update Time (Every Week)"
@@ -676,7 +676,7 @@ msgstr "SmartDNS 配置文件（/etc/smartdns/conf.d）"
 
 #: smartdns.js:754
 msgid "ip-set file (/etc/smartdns/ip-set)"
-msgstr "IP 集合列表文件（/etc/smartdns/ip-set）"
+msgstr "IP 集文件（/etc/smartdns/ip-set）"
 
 #: smartdns.js:755
 msgid "other file (/etc/smartdns/download)"
@@ -701,7 +701,7 @@ msgstr "代理服务器地址格式错误，格式：[socks5|http]://user:pass@i
 
 #: smartdns.js:784
 msgid "smartdns custom settings"
-msgstr "SmartDNS 自定义设置，具体配置参数参考指导"
+msgstr "SmartDNS 自定义设置（直接写入 custom.conf）。"
 
 #: smartdns.js:798
 msgid "Generate Coredump"
@@ -780,7 +780,7 @@ msgstr "DNS 服务器名称"
 
 #: smartdns.js:901
 msgid "ip"
-msgstr "ip"
+msgstr "IP"
 
 #: smartdns.js:901
 msgid "DNS Server ip"
@@ -856,7 +856,7 @@ msgstr "停用证书校验"
 
 #: smartdns.js:974
 msgid "Do not check certificate."
-msgstr "不校验证书的合法性。"
+msgstr "不校验证书。"
 
 #: smartdns.js:984
 msgid "TLS SNI name"
@@ -864,7 +864,7 @@ msgstr "TLS SNI 名称"
 
 #: smartdns.js:985
 msgid "Sets the server name indication for query. '-' for disable SNI name."
-msgstr "设置服务器 SNI 名称，‘-’表示禁用 SNI 名称。"
+msgstr "设置查询使用的 SNI 名称，'-' 表示禁用。"
 
 #: smartdns.js:996
 msgid "HTTP Host"
@@ -911,7 +911,7 @@ msgstr "请先设置代理服务器。"
 
 #: smartdns.js:1046
 msgid "Only socks5 proxy support UDP, QUIC and HTTP3 server."
-msgstr "仅SOCKS5代理支持UDP、QUIC和HTTP3服务器。"
+msgstr "仅 SOCKS5 代理支持 UDP、QUIC 和 HTTP3 服务器。"
 
 #: smartdns.js:1053
 msgid "Fallback"
@@ -932,7 +932,7 @@ msgstr "客户端规则"
 
 #: smartdns.js:1069
 msgid "Client Rules Settings, can achieve parental control functionality."
-msgstr "客户端规则设置，可以实现家长控制功能。"
+msgstr "客户端规则设置，可实现家长控制功能。"
 
 #: smartdns.js:1073
 msgid "Basic Settings"
@@ -969,7 +969,7 @@ msgstr "上传客户端地址文件，与客户端地址功能相同。"
 
 #: smartdns.js:1114 smartdns.js:1284 smartdns.js:1494
 msgid "DNS Server group belongs to, such as office, home."
-msgstr "设置服务器组，例如 office、home"
+msgstr "设置服务器组，例如 office、home。"
 
 #: smartdns.js:1134 smartdns.js:1304 smartdns.js:1514
 #, javascript-format
@@ -1041,15 +1041,15 @@ msgstr "域名列表"
 
 #: smartdns.js:1427
 msgid "Configure forwarding domain name list."
-msgstr "配置分流域名列表"
+msgstr "配置分流域名列表。"
 
 #: smartdns.js:1456
 msgid "Configure block domain list."
-msgstr "配置屏蔽域名列表"
+msgstr "配置屏蔽域名列表。"
 
 #: smartdns.js:1477
 msgid "Configure domain rule list."
-msgstr "配置域名规则列表"
+msgstr "配置域名规则列表。"
 
 #: smartdns.js:1492
 msgid "Domain Rule Name"
@@ -1086,7 +1086,7 @@ msgstr "IP 规则列表"
 
 #: smartdns.js:1661
 msgid "Set Specific ip rule list."
-msgstr "设置对应 IP 的规则。"
+msgstr "设置指定 IP 的规则列表。"
 
 #: smartdns.js:1662
 msgid "IP Blacklist"
@@ -1106,7 +1106,7 @@ msgstr "IP 规则名称"
 
 #: smartdns.js:1687
 msgid "IP Set File"
-msgstr "IP 集合列表文件"
+msgstr "IP 集文件"
 
 #: smartdns.js:1687
 msgid "Upload IP set file."
@@ -1142,7 +1142,7 @@ msgstr "忽略 IP"
 
 #: smartdns.js:1708
 msgid "Do not use these IP addresses."
-msgstr "忽略这些 IP 地址"
+msgstr "忽略这些 IP 地址。"
 
 #: smartdns.js:1713
 msgid "Bogus nxdomain"
@@ -1178,7 +1178,7 @@ msgstr "技术支持"
 
 #: smartdns.js:1752
 msgid "If you like this software, please buy me a cup of coffee."
-msgstr "如果本软件对你有帮助，请给作者加个蛋。"
+msgstr "如果本软件对你有帮助，欢迎请作者喝杯咖啡。"
 
 #: smartdns.js:1756
 msgid "SmartDNS official website"
@@ -1215,10 +1215,10 @@ msgid "DDR"
 msgstr "DDR"
 
 msgid "Enable Discovery of Designated Resolvers for enabled local DNS services."
-msgstr "为当前启用的本地DNS服务启用指定解析器发现。"
+msgstr "为已启用的本地 DNS 服务启用指定解析器发现（DDR）。"
 
 msgid "Collecting data ..."
-msgstr "正在收集数据 ..."
+msgstr "正在收集数据…"
 
 msgid "Generate Cert"
 msgstr "生成证书"
@@ -1275,7 +1275,7 @@ msgid "Smartdns local server port, smartdns will be automatically set as main dn
 msgstr "SmartDNS 本地服务端口，端口为 53 时会自动设为主 DNS。"
 
 msgid "Smartdns response mode, First Ping: return the first ping IP, Fastest IP: return the fastest IP, Fastest Response: return the fastest DNS response."
-msgstr "SmartDNS 响应模式：最快 Ping 返回最先 ping 通的 IP，最快 IP 返回速度最快的 IP，最快响应返回响应最快的 DNS 结果。"
+msgstr "SmartDNS 响应模式：最快 Ping 返回最先 ping 通的 IP，最快 IP 返回测速最快的 IP，最快响应返回响应最快的 DNS 结果。"
 
 msgid "Attempts to serve old responses from cache with a TTL of 0 in the response without waiting for the actual resolution to finish."
 msgstr "尝试从缓存返回过期结果（TTL 置 0），而不等待实际解析完成。"
@@ -1302,7 +1302,7 @@ msgid "Mark this server as a fallback server, use it only when default servers f
 msgstr "将该服务器标记为备用服务器，仅在默认服务器失败时使用。"
 
 msgid "If a client address is specified, only that client will apply this rule. You can enter an IP address, such as 1.2.3.4, or a MAC address, such as aa:bb:cc:dd:ee:ff."
-msgstr "指定客户端地址后，仅该客户端应用本规则。可填写 IP 地址（如 1.2.3.4）或 MAC 地址（如 aa:bb:cc:dd:ee:ff）。"
+msgstr "指定客户端地址后，仅该客户端应用此规则。可填写 IP 地址（如 1.2.3.4）或 MAC 地址（如 aa:bb:cc:dd:ee:ff）。"
 
 msgid "Additional Flags for rules, read help on domain-rule for more information."
 msgstr "规则的额外参数，详见 domain-rule 的帮助说明。"

@@ -8,34 +8,29 @@
 | --- | --- |
 | OpenWrt | 24.10 及以上（仅 **firewall4 / nftables**，不再支持 iptables / ipset） |
 | 浏览器 | 现代浏览器：Chrome / Edge 111+、Firefox 113+、Safari 16.4+ |
-| OpenSSL | 构建时读取目标树 `package/libs/openssl/Makefile` 的 `PKG_VERSION`：**低于 3.5** 安装自带运行库，**3.5 及以上**依赖系统 `libopenssl` |
+| OpenSSL | 系统 **低于 3.5** 时选「Bundled OpenSSL 3.5 runtime」（默认）；**3.5 及以上**改选「System OpenSSL」依赖系统 `libopenssl` |
 
 ## 包结构
 
 | 软件包 | 内容 | 依赖 |
 | --- | --- | --- |
-| `smartdns-lite` | 主程序 `/usr/sbin/smartdns`；init 脚本 `/etc/init.d/smartdns-lite`；`/etc/config/smartdns-lite`；`/etc/smartdns-lite/custom.conf` 与 `domain-set`/`ip-set` 目录 | `libc`、`libpthread`、`zlib`、`firewall4`、`kmod-nft-tproxy`，另按系统 OpenSSL 版本自动依赖 `smartdns-openssl3` 或 `libopenssl`（见下） |
-| `smartdns-openssl3` | OpenSSL 3.5.9 运行库：`/usr/lib/smartdns/libssl.so.3`、`libcrypto.so.3`（隐藏包，系统 OpenSSL < 3.5 时随 `smartdns-lite` 安装） | `libc` |
+| `smartdns-lite` | 主程序 `/usr/sbin/smartdns`；init 脚本 `/etc/init.d/smartdns-lite`；`/etc/config/smartdns-lite`；`/etc/smartdns-lite/custom.conf` 与 `domain-set`/`ip-set` 目录 | `libc`、`libpthread`、`zlib`、`firewall4`、`kmod-nft-tproxy`，另依赖 `smartdns-openssl3` 或 `libopenssl`（由构建选项决定，默认选前者，见下） |
+| `smartdns-openssl3` | OpenSSL 3.5.9 运行库：`/usr/lib/smartdns/libssl.so.3`、`libcrypto.so.3`（可见包，默认随 `smartdns-lite` 选中；系统 OpenSSL ≥ 3.5 时可不选） | `libc` |
 | `smartdns-ui` | Web 面板：`/usr/lib/smartdns_ui.so` 与 `/usr/share/smartdns/wwwroot` | `smartdns-lite` |
 | `luci-app-smartdns-lite` | LuCI 页面（JS、中文翻译、菜单、ACL），本包只有页面资源 | `smartdns-lite`，可选 `smartdns-ui` |
 
 `smartdns-lite` 一个包同时提供二进制、init 与配置，装完即可用；LuCI 页面只负责读写 `/etc/config/smartdns-lite` 与 `/etc/smartdns-lite/`。
 
-**OpenSSL 运行库**：预构建二进制需要 OpenSSL ≥ 3.5，构建时读取目标树的 `package/libs/openssl/Makefile`，按其中的 `PKG_VERSION` 自动决定依赖，不需要 menuconfig 选项：
+**OpenSSL 运行库**：预构建二进制需要 OpenSSL ≥ 3.5，用一组单选（Kconfig `choice`）决定依赖哪一方：
 
-| 目标树的 OpenSSL 版本 | 处理 |
+| 选项 | 实际依赖 |
 | --- | --- |
-| **低于 3.5**（24.10 为 3.0.22） | 依赖隐藏包 `smartdns-openssl3`，库装到 `/usr/lib/smartdns/` |
-| **3.5 及以上** | 依赖系统 `libopenssl`（实际包名带 ABI 后缀，24.10 为 `libopenssl3`），不安装自带库 |
-| 读取不到或无法解析 | 按“未知”处理，保守安装自带库，并输出一条 `warning` |
+| **Bundled OpenSSL 3.5 runtime**（`PACKAGE_smartdns-lite_OPENSSL3`，**默认**） | `smartdns-openssl3`，OpenSSL 3.5.9 装到 `/usr/lib/smartdns/`，不与系统库冲突 |
+| **System OpenSSL (3.5 or newer)**（`PACKAGE_smartdns-lite_OPENSSL_SYSTEM`） | 系统 `libopenssl`（实际包名带 ABI 后缀，24.10 为 `libopenssl3`） |
 
-比较用 `sort -V`，在 Makefile 解析阶段完成。需要强制某种模式时可直接覆盖变量：
+两者互斥，`smartdns-lite` 的依赖随选择自动切换。`smartdns-openssl3` 是**可见包**（Libraries → SSL），也可以单独选中或卸载。
 
-```sh
-make package/smartdns/compile SMARTDNS_OPENSSL=bundled   # 或 system
-```
-
-init 启动时只在 `/usr/lib/smartdns/libssl.so.3` 存在时才把它加到 `LD_LIBRARY_PATH` 最前面，因此两种模式都不需要额外配置。
+init 启动时只在 `/usr/lib/smartdns/libssl.so.3` 存在时才把它加到 `LD_LIBRARY_PATH` 最前面，因此两种选择都不需要额外配置。
 
 安装 `luci-app-smartdns-lite` 时，`Include WebUI` 选项（`PACKAGE_luci-app-smartdns-lite_INCLUDE_WebUI`，**默认关闭**）决定是否一并安装面板。
 默认只安装 DNS 服务端；需要面板时，在 menuconfig 中勾选该子选项，或在 `.config` 中写入 `CONFIG_PACKAGE_luci-app-smartdns-lite_INCLUDE_WebUI=y`（等价于直接选中 `CONFIG_PACKAGE_smartdns-ui=y`）。
@@ -141,7 +136,7 @@ opkg upgrade smartdns-lite smartdns-ui luci-app-smartdns-lite
 
 本仓库直接使用 [PikuZheng/smartdns](https://github.com/PikuZheng/smartdns) 发布的 `smartdns_with_ui` 预构建包，其中已包含 **OpenSSL 3.5.9 (LTS)** 与 **smartdns-ui**。原因如下：
 
-- **OpenSSL 版本**：预构建二进制导入了带 `OPENSSL_3.2.0` / `OPENSSL_3.3.0` 版本标记的符号，需要 OpenSSL ≥ 3.5；而 OpenWrt 24.10 自带 3.0.x，符号不满足。因此默认安装隐藏包 `smartdns-openssl3`，把两个库放到 `/usr/lib/smartdns/`，由 init 在启动时按需加入 `LD_LIBRARY_PATH`；目标树的 OpenSSL ≥ 3.5 时改为依赖系统 `libopenssl`（实际包名带 ABI 后缀，24.10 为 `libopenssl3`），这一判断在构建时自动完成。
+- **OpenSSL 版本**：预构建二进制导入了带 `OPENSSL_3.2.0` / `OPENSSL_3.3.0` 版本标记的符号，需要 OpenSSL ≥ 3.5；而 OpenWrt 24.10 自带 3.0.x，符号不满足。因此默认选中 `smartdns-openssl3`（Libraries → SSL 下的可见包），把两个库放到 `/usr/lib/smartdns/`，由 init 在启动时按需加入 `LD_LIBRARY_PATH`；系统已有 ≥ 3.5 时改选「System OpenSSL」，改为依赖系统 `libopenssl`（实际包名带 ABI 后缀，24.10 为 `libopenssl3`）。
 - **Rust 工具链**：`smartdns-ui` 由 Rust 编写，交叉编译成本高，直接使用预构建产物。
 
 只能覆盖官方提供预构建的架构：`aarch64`、`arm`（armv7）、`x86_64`。

@@ -8,7 +8,7 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=smartdns
 PKG_VERSION:=48.5.7
-PKG_RELEASE:=8
+PKG_RELEASE:=9
 
 ifeq ($(ARCH),aarch64)
   PKG_ARCH:=aarch64

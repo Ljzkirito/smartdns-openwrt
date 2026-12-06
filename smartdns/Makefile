@@ -49,6 +49,7 @@ define Package/smartdns-core
   URL:=https://www.github.com/pymumu/smartdns/
   TITLE:=smartdns server core
   DEPENDS:=@(aarch64||arm||x86_64) +libc +libpthread +zlib +smartdns-openssl3
+  PROVIDES:=smartdns
 endef
 
 define Package/smartdns-core/description

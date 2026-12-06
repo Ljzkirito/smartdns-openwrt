@@ -50,6 +50,7 @@ define Package/smartdns-lite
   SUBMENU:=IP Addresses and Names
   URL:=https://www.github.com/pymumu/smartdns/
   TITLE:=smartdns server with the smartdns-lite configuration
+  PROVIDES:=smartdns
   DEPENDS:=@(aarch64||arm||x86_64) +libc +libpthread +zlib +firewall4 +kmod-nft-tproxy \
 	+PACKAGE_smartdns-lite_OPENSSL3:smartdns-openssl3 \
 	+PACKAGE_smartdns-lite_OPENSSL_SYSTEM:libopenssl

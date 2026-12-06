@@ -1,0 +1,346 @@
+{#
+ Copyright 2018-2025 Nick Peng <pymumu@gmail.com>
+ Licensed to the public under the GPL-3.0-or-later license.
+-#}
+{%
+const V = form ?? {};
+const E = errors ?? {};
+const NT = notice ?? null;
+const HAS_UI = has_ui ?? false;
+const TABS = [
+	[ 'settings', _('Basic Settings') ],
+	[ 'advanced', _('Advanced Settings') ],
+	[ 'parental', _('Parental Control Settings') ],
+	[ 'rules', _('Domain Rules Settings') ],
+	[ 'cloudflare', _('CloudFlare CDN IP Settings') ],
+	[ 'custom', _('Custom Settings') ]
+];
+
+function esc(v) { return entityencode('' + (v ?? ''), true); }
+function on(k) { return (V[k] ?? '0') == '1'; }
+function val(k, f) { const v = V[k]; return (v == null || v == '') ? (f ?? '') : v; }
+function errmsg(k) { return E[k] ? ('<div class="cbi-value-error">' + esc(E[k]) + '</div>') : ''; }
+function desc(t) { return t ? ('<div class="cbi-value-description">' + esc(t) + '</div>') : ''; }
+
+function row(key, title, inner, depends) {
+	return '<div class="cbi-value"' + (depends ? (' data-depends="' + esc(depends) + '"') : '') + '>' +
+		'<label class="cbi-value-title">' + esc(title) + '</label>' +
+		'<div class="cbi-value-field">' + inner + errmsg(key) + '</div></div>';
+}
+
+function flag(key, title, d, depends) {
+	return row(key, title, '<input type="checkbox" class="cbi-input-checkbox" name="' + esc(key) + '" value="1"' +
+		(on(key) ? ' checked="checked"' : '') + ' />' + desc(d), depends);
+}
+
+function text(key, title, d, depends, ph) {
+	return row(key, title, '<input type="text" class="cbi-input-text" name="' + esc(key) + '" value="' + esc(val(key)) + '"' +
+		(ph ? (' placeholder="' + esc(ph) + '"') : '') + ' />' + desc(d), depends);
+}
+
+function select(key, title, options, d, depends) {
+	let html = '<select class="cbi-input-select" name="' + esc(key) + '">';
+
+	for (let i = 0; i < length(options); i++)
+		html += '<option value="' + esc(options[i][0]) + '"' +
+			(val(key) == options[i][0] ? ' selected="selected"' : '') + '>' + esc(options[i][1]) + '</option>';
+
+	return row(key, title, html + '</select>' + desc(d), depends);
+}
+
+function dynrow(key, ph, v) {
+	return '<div class="cbi-dynlist-item"><input type="text" class="cbi-input-text" name="' + esc(key) + '[]" value="' +
+		esc(v) + '"' + (ph ? (' placeholder="' + esc(ph) + '"') : '') +
+		' /><button type="button" class="cbi-button cbi-button-remove cbi-dynlist-del">-</button></div>';
+}
+
+function dyn(key, title, ph, d, depends) {
+	let html = '<div class="cbi-dynlist" data-key="' + esc(key) + '" data-placeholder="' + esc(ph) + '">';
+	const items = V[key] ?? [];
+
+	for (let i = 0; i < length(items); i++)
+		html += dynrow(key, ph, items[i]);
+
+	html += '<button type="button" class="cbi-button cbi-button-add cbi-dynlist-add">' + esc(_('Add')) + '</button></div>';
+
+	return row(key, title, html + desc(d), depends);
+}
+
+function upload(key, title, d) {
+	return row(key, title, '<div class="cbi-file-upload"><input type="text" class="cbi-input-text" value="' +
+		esc(val(key)) + '" readonly="readonly" /><input type="file" class="cbi-input-file" name="' +
+		esc(key) + '_upload" /></div>' + desc(d));
+}
+
+function section(title, inner) {
+	return '<fieldset class="cbi-section"><legend>' + esc(title) + '</legend>' + inner + '</fieldset>';
+}
+-%}
+{% include('header') %}
+<div class="cbi-map">
+	<h2 name="content">{{ _('SmartDNS Lite') }}</h2>
+	<div class="cbi-map-descr">{{ _('A local SmartDNS server for lite users.') }}</div>
+
+	{% if (NT): %}
+	<div class="alert-message success">{{ esc(NT) }}</div>
+	{% endif %}
+	{% if (length(keys(E)) > 0): %}
+	<div class="alert-message warning">{{ _('There are errors in the form below.') }}</div>
+	{% endif %}
+
+	<form method="post" action="{{ dispatcher.build_url('admin/services/smartdns-lite/save') }}" enctype="multipart/form-data" id="smartdns-form">
+		<input type="hidden" name="token" value="{{ ctx.authtoken }}" />
+
+		<ul class="cbi-tabmenu map" id="smartdns-tabs">
+			{% for (let i = 0; i < length(TABS); i++): %}
+			<li data-tab="{{ TABS[i][0] }}"{% if (i == 0): %} class="cbi-tab"{% else %} class="cbi-tab-disabled"{% endif %}>{{ TABS[i][1] }}</li>
+			{% endfor %}
+		</ul>
+
+		<div class="cbi-tab-panel" data-panel="settings">
+			<div id="svc-status">
+				{% include('smartdns-lite/status', { status: status }) %}
+			</div>
+
+			{{ section(_('Basic Settings'),
+				flag('enabled', _('Enable'), _('Enable or disable smartdns server')) +
+				select('server_mode', _('DNS Server Mode'), [
+					[ 'main', _('Main DNS Server') ],
+					[ 'upstream', _('Upstream DNS Server') ],
+					[ 'dnsmasq_upstream', _('Dnsmasq Upstream Server') ]
+				], _('Smartdns server mode.')) +
+				text('port', _('DNS Server Port'), _('Smartdns server port.'), 'server_mode=upstream|dnsmasq_upstream', '6053') +
+				flag('tcp_server', _('TCP Server'), _('Enable TCP DNS Server')) +
+				dyn('servers', _('Upstream Server'), 'tls://1.1.1.1', _('Upstream servers, format: [udp://|tcp://|tls://|https://|quic://|h3://][ip] [options].')) +
+				upload('ad_block_file', _('AD Block Domain List File'), _('Set the file for blocking ad domain names.'))
+			) }}
+
+			{% if (HAS_UI == true || (V.ui ?? '0') == '1'): %}
+			{{ section(_('Enable WebUI'),
+				flag('ui', _('Enable WebUI'), _('Enable or disable smartdns webui plugin.'), '') +
+				text('ui_port', _('WebUI Port'), _('WebUI server port.'), 'ui=1', '6080') +
+				text('ui_data_dir', _('WebUI Data Dir'), _('Directory for storing the webui database.'), 'ui=1', '/var/lib/smartdns-lite') +
+				text('ui_log_max_age', _('WebUI Log Retention'), _('Number of days to retain webui logs.'), 'ui=1', '30')
+			) }}
+			{% endif %}
+		</div>
+
+		<div class="cbi-tab-panel" data-panel="advanced" style="display:none">
+			{{ section(_('Advanced Settings'),
+				text('speed_check_mode', _('Speed Check Mode'), _('Smartdns speed check mode.'), '', 'tcp-syn:443,tcp-syn:80,ping') +
+				select('response_mode', _('Response Mode'), [
+					[ '', _('default') ],
+					[ 'first-ping', _('First Ping') ],
+					[ 'fastest-ip', _('Fastest IP') ],
+					[ 'fastest-response', _('Fastest Response') ]
+				], _('Smartdns response mode, First Ping: return the first ping IP, Fastest IP: return the fastest IP, Fastest Response: return the fastest DNS response.')) +
+				flag('dualstack_ip_selection', _('Dual-stack IP Selection'), _('Enable IP selection between IPv4 and IPv6')) +
+				flag('prefetch_domain', _('Domain prefetch'), _('Enable domain prefetch, accelerate domain response speed.')) +
+				flag('serve_expired', _('Serve expired'), _('Attempts to serve old responses from cache with a TTL of 0 in the response without waiting for the actual resolution to finish.')) +
+				text('cache_size', _('Cache Size'), _('DNS domain result cache size'), '', '8000') +
+				flag('cache_persist', _('Cache Persist'), _('Write cache to disk on exit and load on startup.')) +
+				text('cache_file', _('Cache File'), _('Cache persist file path, used when cache persist is enabled.'), 'cache_persist=1', '/etc/smartdns-lite/smartdns.cache') +
+				flag('resolve_local_hostnames', _('Resolve Local Hostnames'), _('Resolve local hostnames by reading Dnsmasq or odhcpd lease files.')) +
+				flag('mdns_lookup', _('mDNS Lookup'), _('Resolve local network hostname via mDNS protocol.')) +
+				flag('force_aaaa_soa', _('Force AAAA SOA'), _('Force AAAA SOA.')) +
+				flag('force_https_soa', _('Force HTTPS SOA'), _('Force HTTPS SOA.')) +
+				text('rr_ttl', _('Domain TTL'), _('TTL for all domain result.'), '', _('None')) +
+				text('rr_ttl_min', _('Domain TTL Min'), _('Minimum TTL for all domain result.'), '', '600') +
+				text('rr_ttl_max', _('Domain TTL Max'), _('Maximum TTL for all domain result.'), '', _('None'))
+			) }}
+		</div>
+
+		<div class="cbi-tab-panel" data-panel="parental" style="display:none">
+			{{ section(_('Parental Control Settings'),
+				flag('pc_enabled', _('Enable'), _('Enable or disable parental control.')) +
+				dyn('pc_client_addr', _('Client Address'), '1.2.3.4', _('If a client address is specified, only that client will apply this rule. You can enter an IP address, such as 1.2.3.4, or a MAC address, such as aa:bb:cc:dd:ee:ff.')) +
+				upload('pc_client_addr_file', _('Client Address File'), _('Client address list file, one IP address, CIDR or MAC address per line.')) +
+				dyn('pc_servers', _('Parental Control Upstream Server'), 'tls://1.1.1.1', _('Upstream server with parental control feature. If not specified, the default server will be used.')) +
+				upload('pc_block_file', _('Parental Control Domain File'), _('Block Domain List File for Parental Control.'))
+			) }}
+		</div>
+
+		<div class="cbi-tab-panel" data-panel="rules" style="display:none">
+			{{ section(_('Domain Rules Settings'),
+				flag('rules_enabled', _('Enable'), _('Enable or disable domain rules.')) +
+				upload('rules_domain_file', _('Domain List File'), _('Upload domain list file for matching these rules, if not specified, the rules will be applied to all domains.')) +
+				dyn('rules_servers', _('Upstream Server'), 'tls://1.1.1.1', _('Upstream server for specific domain. If not specified, the default server will be used.')) +
+				text('rules_speed_check_mode', _('Speed Check Mode'), _('Speed check mode for matching domains.'), '', _('None')) +
+				flag('rules_force_aaaa_soa', _('Force AAAA SOA'), _('Force AAAA SOA.')) +
+				flag('rules_force_https_soa', _('Force HTTPS SOA'), _('Force HTTPS SOA.')) +
+				flag('use_internal_rules', _('Use Internal IP Rules'), _('Use internal IP rules to forward data to TPROXY service when the domain matches, avoiding the need to configure IP rules.')) +
+				text('rules_nftset_name', _('NFTset Name'), _('NFTset name, format: [#[46]:[family#table#set]]'), 'use_internal_rules=0', '#4:ip#smartdns_lite#ipv4') +
+				text('tproxy_server_port', _('TPROXY Server Port'), _('TPROXY server port used for forwarding data requests, please make sure this port has enabled TPROXY service.'), 'use_internal_rules=1', '7893')
+			) }}
+		</div>
+
+		<div class="cbi-tab-panel" data-panel="cloudflare" style="display:none">
+			{{ section(_('CloudFlare CDN IP Settings'),
+				flag('cloudflare_enabled', _('Enable'), _('Enable or disable cloudflare cdn ip accelerating.')) +
+				upload('cloudflare_cdn_ip_file', _('CloudFlare CDN IP File'), _('Upload CloudFlare cdn ip list file, please refer to https://www.cloudflare.com/ips')) +
+				dyn('cloudflare_ip_alias', _('IP alias'), '1.2.3.4', _("IP Address Mapping, mapping all CloudFlare CDN IPs to the specified IP, can be used to accelerate CloudFlare's CDN websites."))
+			) }}
+		</div>
+
+		<div class="cbi-tab-panel" data-panel="custom" style="display:none">
+			{{ section(_('Custom Settings'),
+				row('custom_conf', _('smartdns custom settings'),
+					'<textarea class="cbi-input-textarea" name="custom_conf" rows="20" cols="20" style="width:100%">' + esc(V.custom_conf ?? '') + '</textarea>') +
+				select('log_level', _('Log Level'), [
+					[ 'debug', 'debug' ],
+					[ 'info', 'info' ],
+					[ 'notice', 'notice' ],
+					[ 'warn', 'warn' ],
+					[ 'error', 'error' ],
+					[ 'fatal', 'fatal' ],
+					[ 'off', 'off' ]
+				], '') +
+				select('log_output_mode', _('Log Output Mode'), [
+					[ 'file', _('file') ],
+					[ 'syslog', _('syslog') ]
+				], '') +
+				text('log_size', _('Log Size'), '', 'log_output_mode=file', '64K') +
+				text('log_num', _('Log Number'), '', 'log_output_mode=file', '1') +
+				text('log_file', _('Log File'), '', 'log_output_mode=file', '/var/log/smartdns/smartdns.log') +
+				flag('enable_audit_log', _('Enable Audit Log'), '') +
+				select('audit_log_output_mode', _('Audit Log Output Mode'), [
+					[ 'file', _('file') ],
+					[ 'syslog', _('syslog') ]
+				], '', 'enable_audit_log=1') +
+				text('audit_log_size', _('Audit Log Size'), '', 'enable_audit_log=1,audit_log_output_mode=file', '64K') +
+				text('audit_log_num', _('Audit Log Number'), '', 'enable_audit_log=1,audit_log_output_mode=file', '1') +
+				text('audit_log_file', _('Audit Log File'), '', 'enable_audit_log=1,audit_log_output_mode=file', '/var/log/smartdns/smartdns-audit.log') +
+				row('', _('SmartDNS official website'),
+					'<a class="cbi-button cbi-button-link" target="_blank" href="https://pymumu.github.io/smartdns">' + esc(_('open website')) + '</a>')
+			) }}
+		</div>
+
+		<div class="cbi-page-actions">
+			<button class="cbi-button cbi-button-save" type="submit">{{ _('Save & Apply') }}</button>
+			<button class="cbi-button cbi-button-reset" type="reset">{{ _('Reset') }}</button>
+			<button class="cbi-button cbi-button-action" type="submit" formaction="{{ dispatcher.build_url('admin/services/smartdns-lite/restart') }}">{{ _('Restart') }}</button>
+		</div>
+	</form>
+</div>
+<script type="text/javascript">
+var SMARTDNS_STATUS_URL = '{{ dispatcher.build_url('admin/services/smartdns-lite/status') }}';
+
+function smartdnsShowTab(name) {
+	var tabs = document.querySelectorAll('#smartdns-tabs > li');
+
+	for (var i = 0; i < tabs.length; i++)
+		tabs[i].className = (tabs[i].getAttribute('data-tab') == name) ? 'cbi-tab' : 'cbi-tab-disabled';
+
+	var panels = document.querySelectorAll('#smartdns-form .cbi-tab-panel');
+
+	for (var j = 0; j < panels.length; j++)
+		panels[j].style.display = (panels[j].getAttribute('data-panel') == name) ? '' : 'none';
+}
+
+function smartdnsDepValue(key) {
+	var els = document.querySelectorAll('#smartdns-form [name="' + key + '"]');
+
+	for (var i = 0; i < els.length; i++) {
+		if (els[i].type == 'checkbox')
+			return els[i].checked ? '1' : '0';
+
+		if (els[i].type != 'file')
+			return els[i].value;
+	}
+
+	return '';
+}
+
+function smartdnsApplyDeps() {
+	var rows = document.querySelectorAll('#smartdns-form .cbi-value[data-depends]');
+
+	for (var i = 0; i < rows.length; i++) {
+		var conds = rows[i].getAttribute('data-depends').split(',');
+		var ok = true;
+
+		for (var j = 0; j < conds.length && ok; j++) {
+			var parts = conds[j].split('=');
+			var cur = smartdnsDepValue(parts[0]);
+			var want = (parts[1] || '').split('|');
+			var hit = false;
+
+			for (var k = 0; k < want.length; k++)
+				if (want[k] == cur)
+					hit = true;
+
+			ok = hit;
+		}
+
+		rows[i].style.display = ok ? '' : 'none';
+	}
+}
+
+function smartdnsRefreshStatus() {
+	var el = document.getElementById('svc-status');
+
+	if (!el || !SMARTDNS_STATUS_URL)
+		return;
+
+	var xhr = new XMLHttpRequest();
+
+	xhr.open('GET', SMARTDNS_STATUS_URL, true);
+	xhr.onreadystatechange = function() {
+		if (xhr.readyState == 4 && xhr.status == 200)
+			el.innerHTML = xhr.responseText;
+	};
+	xhr.send();
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+	var form = document.getElementById('smartdns-form');
+
+	form.addEventListener('click', function(ev) {
+		var t = ev.target;
+
+		if (t.className && t.className.indexOf('cbi-dynlist-add') >= 0) {
+			var box = t.parentNode;
+			var item = document.createElement('div');
+			var inp = document.createElement('input');
+			var del = document.createElement('button');
+
+			item.className = 'cbi-dynlist-item';
+			inp.type = 'text';
+			inp.className = 'cbi-input-text';
+			inp.name = box.getAttribute('data-key') + '[]';
+			inp.placeholder = box.getAttribute('data-placeholder') || '';
+			del.type = 'button';
+			del.className = 'cbi-button cbi-button-remove cbi-dynlist-del';
+			del.textContent = '-';
+			item.appendChild(inp);
+			item.appendChild(del);
+			box.insertBefore(item, t);
+			inp.focus();
+		}
+		else if (t.className && t.className.indexOf('cbi-dynlist-del') >= 0) {
+			var row = t.parentNode;
+			var list = row.parentNode;
+
+			if (list.querySelectorAll('.cbi-dynlist-item').length > 1)
+				list.removeChild(row);
+			else
+				row.querySelector('input').value = '';
+		}
+	});
+
+	form.addEventListener('change', smartdnsApplyDeps);
+	form.addEventListener('input', smartdnsApplyDeps);
+
+	var tabs = document.querySelectorAll('#smartdns-tabs > li');
+
+	for (var i = 0; i < tabs.length; i++) {
+		tabs[i].addEventListener('click', function(ev) {
+			smartdnsShowTab(ev.currentTarget.getAttribute('data-tab'));
+		});
+	}
+
+	smartdnsApplyDeps();
+	smartdnsShowTab('settings');
+	setInterval(smartdnsRefreshStatus, 5000);
+});
+</script>
+{% include('footer') %}

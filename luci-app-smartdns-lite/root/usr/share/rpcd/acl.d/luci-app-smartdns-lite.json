@@ -2,7 +2,6 @@
 	"luci-app-smartdns-lite": {
 		"description": "Grant access to LuCI app smartdns lite",
 		"read": {
-			"cgi-io": [ "exec" ],
 			"file": {
 				"/etc/smartdns-lite/*": [ "read" ],
 				"/usr/lib/smartdns_ui.so": [ "read" ]
@@ -14,8 +13,7 @@
 		},
 		"write": {
 			"file": {
-				"/etc/smartdns-lite/*": [ "write" ],
-				"/etc/init.d/smartdns-lite restart": [ "exec" ]
+				"/etc/smartdns-lite/*": [ "write" ]
 			},
 			"uci": [ "smartdns-lite" ]
 		}

@@ -1,0 +1,34 @@
+{#
+ Copyright 2018-2025 Nick Peng <pymumu@gmail.com>
+ Licensed to the public under the GPL-3.0-or-later license.
+-#}
+{%
+const S = status ?? {};
+-%}
+<div class="cbi-section">
+	<h3>{{ _('Service Status') }}</h3>
+	<div class="cbi-value">
+		<label class="cbi-value-title">{{ _('Status') }}</label>
+		<div class="cbi-value-field">
+			{% if (S.running == true): %}
+			<span style="color:#008000;font-weight:bold">{{ _('RUNNING') }}</span>
+			{% else %}
+			<span style="color:#c00000;font-weight:bold">{{ _('NOT RUNNING') }}</span>
+			{% endif %}
+			{% if (S.running == true && S.ui_url): %}
+			<a class="cbi-button cbi-button-action" style="margin-left:1em" target="_blank" href="{{ entityencode(S.ui_url, true) }}">{{ _('Open the WebUI') }}</a>
+			{% endif %}
+		</div>
+	</div>
+	{% if (S.forward_failure == true): %}
+	<div class="alert-message warning">{{ _('Dnsmasq Forwarded To Smartdns Failure') }}</div>
+	{% endif %}
+	{% if (S.running != true): %}
+		{% if (S.enabled == '1'): %}
+	<div class="alert-message warning">{{ _('Please check the system logs and check if the configuration is valid.') }}</div>
+		{% endif %}
+	{% endif %}
+	{% if (S.ui_enable == '1' && S.has_ui != true): %}
+	<div class="alert-message warning">{{ _('The smartdns-ui plugin is not installed.') }}</div>
+	{% endif %}
+</div>

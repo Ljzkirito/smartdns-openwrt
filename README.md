@@ -17,7 +17,7 @@
 | `smartdns-lite` | 主程序 `/usr/sbin/smartdns`；init 脚本 `/etc/init.d/smartdns-lite`；`/etc/config/smartdns-lite`；`/etc/smartdns-lite/custom.conf` 与 `domain-set`/`ip-set` 目录 | `libc`、`libpthread`、`zlib`、`firewall4`、`kmod-nft-tproxy`，另依赖 `smartdns-openssl3` 或 `libopenssl`（由构建选项决定，默认选前者，见下） |
 | `smartdns-openssl3` | OpenSSL 3.5.9 运行库：`/usr/lib/smartdns/libssl.so.3`、`libcrypto.so.3`（可见包，默认随 `smartdns-lite` 选中；系统 OpenSSL ≥ 3.5 时可不选） | `libc` |
 | `smartdns-ui` | Web 面板：`/usr/lib/smartdns_ui.so` 与 `/usr/share/smartdns/wwwroot` | `smartdns-lite` |
-| `luci-app-smartdns-lite` | LuCI 页面（JS、中文翻译、菜单、ACL），本包只有页面资源 | `smartdns-lite`，可选 `smartdns-ui` |
+| `luci-app-smartdns-lite` | LuCI 页面（ucode 控制器 + 服务端模板、中文翻译、菜单、ACL），本包只有页面资源 | `smartdns-lite`，可选 `smartdns-ui` |
 
 `smartdns-lite` 一个包同时提供二进制、init 与配置，装完即可用；LuCI 页面只负责读写 `/etc/config/smartdns-lite` 与 `/etc/smartdns-lite/`。
 
@@ -39,7 +39,7 @@ init 启动时只在 `/usr/lib/smartdns/libssl.so.3` 存在时才把它加到 `L
 
 ## 默认配置
 
-默认值只存在于两处：LuCI 页面的 `o.default` 与 init 脚本的 `config_get` 兜底值，两者逐项一致；出厂 `/etc/config/smartdns-lite` **只保留 `enabled` 与上游服务器**，其余选项一律不预写，用户改过的值才会落到 UCI 里：
+默认值只存在于两处：LuCI 控制器里的 `DEFAULTS` 与 init 脚本的 `config_get` 兜底值，两者逐项一致；出厂 `/etc/config/smartdns-lite` **只保留 `enabled` 与上游服务器**，其余选项一律不预写，用户改过的值才会落到 UCI 里：
 
 | 选项 | 默认值 |
 | --- | --- |
@@ -97,6 +97,8 @@ init 脚本把页面设置生成为完整的 `/var/etc/smartdns/smartdns-lite.co
 - 基本设置页按「服务配置 → 上游 → 面板」分组：服务开关、服务模式、端口、TCP 监听，然后是上游服务器与广告拦截域名列表，装了 `smartdns-ui` 时末尾是 WebUI 选项。高级设置页按「测速与响应 → 缓存 → 本地解析 → SOA → TTL」分组。
 - 安装 `smartdns-ui` 后，基本设置页会显示 WebUI 选项（启用、端口、数据库目录、日志保存天数）；启用后 `plugin smartdns_ui.so`、`data-dir` 等指令写入本页面生成的配置文件，运行状态右侧同时出现“打开 WebUI”按钮。默认数据目录为 `/var/lib/smartdns-lite`。
 - 配置与运行文件集中在 `/etc/smartdns-lite/`：自定义配置页读写 `/etc/smartdns-lite/custom.conf`，上传目录为 `/etc/smartdns-lite/{domain-set,ip-set}`，缓存文件默认 `/etc/smartdns-lite/smartdns.cache`；运行配置为 `/var/etc/smartdns/smartdns-lite.conf`。
+- 上传控件由控制器自行落盘：`ad_block_file` 等路径输入框既可直接填写服务器上的绝对路径，也可以选择本地文件上传（保存到 `domain-set`/`ip-set` 目录后自动回填路径）；清空输入框即取消该文件引用。
+- 页面实现为 ucode 控制器 + 服务端模板，源码在 `luci-app-smartdns-lite/ucode/`，由 `luci.mk` 安装为 `/usr/share/ucode/luci/controller/smartdns_lite.uc` 与 `/usr/share/ucode/luci/template/smartdns-lite/*.ut`；读写的是 `/etc/config/smartdns-lite` 中**按节类型定位的第一个节**（出厂配置里是匿名节 `config smartdns-lite`，没有名字），与 init 脚本的 `config_foreach smartdns-lite` 完全对应。
 - 自定义设置页在 `custom.conf` 编辑框下方提供日志与审计选项：`log_level`、`log_output_mode`、`log_size`、`log_num`、`log_file`，以及 `enable_audit_log`、`audit_log_output_mode`、`audit_log_size`、`audit_log_num`、`audit_log_file`。默认 `log_level=off`、`log_output_mode=syslog`、审计关闭，文件模式为 `64K` × `1`；即默认不记录日志，需要排查问题时再调高级别。
 
 ### 域名规则与 TPROXY（仅 firewall4）
@@ -109,8 +111,8 @@ init 脚本把页面设置生成为完整的 `/var/etc/smartdns/smartdns-lite.co
 ## 兼容性
 
 - **平台**：仅面向 OpenWrt 24.10 及以上；使用 firewall4（nftables），不再提供 iptables / ip6tables / ipset 分支，`smartdns-lite` 直接依赖 `firewall4`。
-- **LuCI 接口**：页面是 24.10 的客户端 JS 视图，使用 `poll`、`fs.stat/fs.trimmed/fs.exec`、`uci.get_first/unload/sections`、`ui.createHandlerFn`、`L.resolveDefault`、`form.Value`（含 `value()` 预设）、`form.FileUpload`（`root_directory`）、`form.SectionValue`、`form.GridSection`、`form.DynamicList`、`form.TextValue` 与 `port`/`uinteger`/`ipaddr` 数据类型；不再兼容 21.02–23.05 的旧 LuCI。
-- **浏览器**：现代浏览器（Chrome / Edge 111+、Firefox 113+、Safari 16.4+）。页面使用 ES2020（可选链 `?.`、空值合并 `??`）、`replaceChildren` 等 API，不做旧内核兼容，不支持 IE。
+- **LuCI 接口**：页面是 24.10 的 **ucode 服务端渲染视图**（`menu.d` 里注册 `type: "function"` 的动作），依赖 ucode 的 `fs` / `uci` / `ubus` 模块与 `luci.core`（翻译）、`luci.http`（`formvalue` / `setfilehandler` / `redirect`）；保存与重启走 POST 并校验 CSRF token，状态栏由页面内的 XHR 轮询 `/status` 片段。不再使用 `form.*`、`poll`、`cgi-io`、`fs.exec`，也不再兼容 21.02–23.05 的旧 LuCI 与客户端 JS 表单框架。
+- **浏览器**：现代浏览器（Chrome / Edge 111+、Firefox 113+、Safari 16.4+）。页面主体由服务端生成，前端只用到 `querySelectorAll`、`addEventListener`、`XMLHttpRequest` 级 API，不做旧内核兼容，不支持 IE。
 - **Shell**：init 脚本为 POSIX sh（busybox ash），无 bash 语法；TPROXY 相关操作只依赖 `nft`、`ip`（由 firewall4 提供）。
 
 ## 安装与启用

@@ -67,8 +67,8 @@ function dyn(key, title, ph, d, depends) {
 }
 
 function upload(key, title, d) {
-	return row(key, title, '<div class="cbi-file-upload"><input type="text" class="cbi-input-text" value="' +
-		esc(val(key)) + '" readonly="readonly" /><input type="file" class="cbi-input-file" name="' +
+	return row(key, title, '<div class="cbi-file-upload"><input type="text" class="cbi-input-text" name="' +
+		esc(key) + '" value="' + esc(val(key)) + '" /><input type="file" class="cbi-input-file" name="' +
 		esc(key) + '_upload" /></div>' + desc(d));
 }
 

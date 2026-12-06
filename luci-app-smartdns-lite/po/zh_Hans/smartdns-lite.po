@@ -511,6 +511,10 @@ msgid "Configuration has been saved."
 msgstr "配置已保存。"
 
 #: ucode/controller/smartdns_lite.uc
+msgid "File path must be an absolute path."
+msgstr "文件路径必须是绝对路径。"
+
+#: ucode/controller/smartdns_lite.uc
 msgid "Invalid file name"
 msgstr "文件名无效"
 

@@ -7,7 +7,7 @@ import { cursor } from 'uci';
 import { translate } from 'luci.core';
 
 const CONF = 'smartdns-lite';
-const SECTION = 'smartdns-lite';
+const SECTION = 'smartdns-lite';	// section *type*: the shipped config declares an anonymous section
 const BASE_DIR = '/etc/smartdns-lite';
 const DOMAIN_DIR = BASE_DIR + '/domain-set';
 const IP_DIR = BASE_DIR + '/ip-set';
@@ -16,8 +16,8 @@ const INIT_SCRIPT = '/etc/init.d/smartdns-lite';
 const UI_PLUGIN = '/usr/lib/smartdns_ui.so';
 
 const SERVER_PATTERN = /^(https?|udp|tcp|tls|quic|h3):\/\/[0-9a-zA-Z.\[\]:]+(\/[^\s]*)?(\s+-\S+)*$/;
-const CLIENT_PATTERN = /^((\d{1,3}\.){3}\d{1,3}(\/\d{1,2})?|[0-9a-fA-F]+:[0-9a-fA-F:]*(\/\d{1,3})?|([0-9a-fA-F]{2}:){5}[0-9a-fA-F]{2})$/;
-const IP_PATTERN = /^((\d{1,3}\.){3}\d{1,3}|[0-9a-fA-F]+:[0-9a-fA-F:]*)$/;
+const CLIENT_PATTERN = /^((((25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])\.){3}(25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9]))(\/(3[0-2]|[12]?[0-9]))?|(([0-9a-fA-F]{0,4}:){2,7}[0-9a-fA-F]{0,4})(\/(12[0-8]|1[01][0-9]|[1-9]?[0-9]))?|([0-9a-fA-F]{2}[:-]){5}[0-9a-fA-F]{2})$/;
+const IP_PATTERN = /^((((25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])\.){3}(25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9]))|(([0-9a-fA-F]{0,4}:){2,7}[0-9a-fA-F]{0,4}))$/;
 const NFTSET_PATTERN = /^#[46]:[a-zA-Z0-9_-]+#[a-zA-Z0-9_-]+#[a-zA-Z0-9_-]+$/;
 
 const FLAGS = [
@@ -155,8 +155,31 @@ function to_list(value) {
 	return type(value) == 'array' ? value : [ value ];
 }
 
+let section_id = null;
+
+/*
+ * The shipped /etc/config/smartdns-lite declares an anonymous section
+ * ("config smartdns-lite"), so there is no stable name to address it by:
+ * libuci resolves plain section identifiers by name only (it compares the
+ * element name, which for anonymous sections is a generated "cfgXXXX" id),
+ * while get_first() and "@type[0]" resolve by section type. Resolve the real
+ * section id once per request and use it for every get/set/delete, otherwise
+ * reads silently fall back to the defaults and writes create a second,
+ * unrelated section that the init script never evaluates.
+ */
+function section() {
+	if (section_id == null) {
+		uci.load(CONF);
+
+		section_id = uci.get_first(CONF, SECTION) ?? false;
+	}
+
+	return section_id || null;
+}
+
 function get(key, fallback) {
-	const value = uci.get(CONF, SECTION, key);
+	const sid = section();
+	const value = sid ? uci.get(CONF, sid, key) : null;
 
 	if (value == null || value == '')
 		return fallback ?? '';
@@ -165,7 +188,9 @@ function get(key, fallback) {
 }
 
 function as_list(key) {
-	return to_list(uci.get(CONF, SECTION, key));
+	const sid = section();
+
+	return sid ? to_list(uci.get(CONF, sid, key)) : [];
 }
 
 function ensure_dir(path) {
@@ -284,8 +309,11 @@ function collect_form(http) {
 			form[key] = file.path;
 	}
 
+	/* Only keep the stored path when the field was not submitted at all (e.g.
+	 * a stale page cached before the path input got its name attribute).
+	 * An explicitly emptied field clears the reference on purpose. */
 	for (let name, spec in UPLOADS) {
-		if (form[spec.key] == null || form[spec.key] == '')
+		if (form[spec.key] == '' && http.formvalue(spec.key) == null)
 			form[spec.key] = get(spec.key, DEFAULTS[spec.key] ?? '');
 	}
 
@@ -310,7 +338,22 @@ function valid_server(value) {
 }
 
 function valid_client(value) {
-	return !!match(value, CLIENT_PATTERN);
+	if (!match(value, CLIENT_PATTERN))
+		return false;
+
+	/* The IPv6 alternative cannot tell a truncated MAC (five groups) from a
+	 * compressed address, so double-check plain hex forms: only six groups
+	 * (MAC) or eight groups (full IPv6) are accepted without "::". */
+	const addr = split(value, '/')[0];
+
+	if (match(addr, /:/) && !match(addr, /\./) && !match(addr, /::/)) {
+		const groups = length(split(addr, ':'));
+
+		if (groups != 6 && groups != 8)
+			return false;
+	}
+
+	return true;
 }
 
 function valid_ip(value) {
@@ -411,6 +454,14 @@ function validate(form) {
 	if (form.rr_ttl_max != '' && !valid_uint(form.rr_ttl_max))
 		errors.rr_ttl_max = T('Please enter a valid number.');
 
+	/* the path inputs are editable, so the value may have been typed by hand */
+	for (let name, spec in UPLOADS) {
+		const value = form[spec.key] ?? '';
+
+		if (value != '' && !match(value, /^\/[^\r\n]*$/))
+			errors[spec.key] = T('File path must be an absolute path.');
+	}
+
 	if (form.use_internal_rules == '1') {
 		if (!valid_port(form.tproxy_server_port))
 			errors.tproxy_server_port = T('Please enter a valid port number (1-65535).');
@@ -434,28 +485,33 @@ function validate(form) {
 function store(form) {
 	ensure_dirs();
 
-	if (!uci.get(CONF, SECTION))
-		uci.set(CONF, SECTION, CONF);
+	let sid = section();
+
+	if (!sid)
+		sid = section_id = uci.add(CONF, SECTION);
+
+	if (!sid)
+		return false;
 
 	for (let key in FLAGS)
-		uci.set(CONF, SECTION, key, form[key] == '1' ? '1' : '0');
+		uci.set(CONF, sid, key, form[key] == '1' ? '1' : '0');
 
 	for (let key in SCALARS) {
 		const value = trim('' + (form[key] ?? ''));
 
 		if (value == '')
-			uci.delete(CONF, SECTION, key);
+			uci.delete(CONF, sid, key);
 		else
-			uci.set(CONF, SECTION, key, value);
+			uci.set(CONF, sid, key, value);
 	}
 
 	for (let key in LISTS) {
 		const values = form[key] ?? [];
 
 		if (!length(values))
-			uci.delete(CONF, SECTION, key);
+			uci.delete(CONF, sid, key);
 		else
-			uci.set(CONF, SECTION, key, values);
+			uci.set(CONF, sid, key, values);
 	}
 
 	uci.commit(CONF);
@@ -463,6 +519,8 @@ function store(form) {
 	const custom = trim(replace(form.custom_conf ?? '', /\r\n/g, '\n'));
 
 	writefile(CUSTOM_CONF, length(custom) ? custom + '\n' : '');
+
+	return true;
 }
 
 function service_status(http) {
@@ -471,7 +529,11 @@ function service_status(http) {
 	try {
 		const info = ubus.call('service', 'list', { name: CONF });
 
-		running = info?.[CONF]?.instances?.[CONF]?.running == true;
+		for (let name, instance in (info?.[CONF]?.instances ?? {}))
+			if (instance?.running == true) {
+				running = true;
+				break;
+			}
 	}
 	catch (e) {
 		running = false;
@@ -480,12 +542,16 @@ function service_status(http) {
 	const has_ui = stat(UI_PLUGIN)?.type == 'file';
 	const ui_enabled = get('ui', '0') == '1';
 	const host = replace(http.getenv('HTTP_HOST') ?? http.getenv('SERVER_NAME') ?? '', /:\d+$/, '');
-	const port = get('port', DEFAULTS.port);
 	const proto = http.getenv('HTTPS') ? 'https' : 'http';
+
+	/* the init script records what it actually applied, prefer that over the
+	 * configured mode/port which may not have been applied yet */
+	const mode = get('applied_mode', get('server_mode', 'main'));
+	const port = get('applied_port', get('port', DEFAULTS.port));
 
 	let forward_failure = false;
 
-	if (get('server_mode', 'main') == 'dnsmasq_upstream' && port != '53') {
+	if (mode == 'dnsmasq_upstream' && port != '53') {
 		const servers = to_list(uci.get('dhcp', '@dnsmasq[0]', 'server'));
 		const wanted = '127.0.0.1#' + port;
 

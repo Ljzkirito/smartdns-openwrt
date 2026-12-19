@@ -14,7 +14,7 @@
 
 | 软件包 | 内容 | 依赖 |
 | --- | --- | --- |
-| `smartdns-lite` | 主程序 `/usr/sbin/smartdns`；init 脚本 `/etc/init.d/smartdns-lite`；`/etc/config/smartdns-lite`；`/etc/smartdns-lite/custom.conf` 与 `domain-set`/`ip-set` 目录 | `libc`、`libpthread`、`zlib`、`firewall4`、`kmod-nft-tproxy`，另依赖 `smartdns-openssl3` 或 `libopenssl`（由构建选项决定，默认选前者，见下） |
+| `smartdns-lite` | 主程序 `/usr/sbin/smartdns`；init 脚本 `/etc/init.d/smartdns-lite`；`/etc/config/smartdns-lite`；`/etc/smartdns-lite/custom.conf` 与 `domain-set`/`ip-set` 目录 | `libc`、`libpthread`、`zlib`、`firewall4`，另依赖 `smartdns-openssl3` 或 `libopenssl`（由构建选项决定，默认选前者，见下） |
 | `smartdns-openssl3` | OpenSSL 3.5.9 运行库：`/usr/lib/smartdns/libssl.so.3`、`libcrypto.so.3`（可见包，默认随 `smartdns-lite` 选中；系统 OpenSSL ≥ 3.5 时可不选） | `libc` |
 | `smartdns-ui` | Web 面板：`/usr/lib/smartdns_ui.so` 与 `/usr/share/smartdns/wwwroot` | `smartdns-lite` |
 | `luci-app-smartdns-lite` | LuCI 页面（ucode 控制器 + 服务端模板、中文翻译、菜单、ACL），本包只有页面资源 | `smartdns-lite`，可选 `smartdns-ui` |
@@ -106,7 +106,7 @@ init 脚本把页面设置生成为完整的 `/var/etc/smartdns/smartdns-lite.co
 域名规则页只提供 **NFTset** 名称与「使用内置 IP 规则」两种方式，不再提供 ipset：
 
 - **NFTset Name**：填写 `#4:family#table#set` / `#6:family#table#set`，由 smartdns 把命中域名的 IP 直接写入现有的 nft 集合，需自行在 fw4 中建好集合与规则。
-- **使用内置 IP 规则**：勾选后只需填写 **TPROXY 服务端口**，init 会自行创建 nft 表 `smartdns_lite`（IPv4/IPv6 各一个集合、一条 prerouting 链），并写入 `ip rule add fwmark 1104 lookup 981` 与 `table 981` 的本地路由；域名命中后解析结果进集合，流量按 `mark 1104` 重定向到本机 TPROXY 端口。停止服务或取消勾选时会自动清理这些表和路由。该功能需要内核模块 `nft_tproxy`，已通过 `kmod-nft-tproxy` 随本包自动安装。
+- **使用内置 IP 规则**：勾选后只需填写 **TPROXY 服务端口**，init 会自行创建 nft 表 `smartdns_lite`（IPv4/IPv6 各一个集合、一条 prerouting 链），并写入 `ip rule add fwmark 1104 lookup 981` 与 `table 981` 的本地路由；域名命中后解析结果进集合，流量按 `mark 1104` 重定向到本机 TPROXY 端口。停止服务或取消勾选时会自动清理这些表和路由。该功能需要内核模块 `nft_tproxy`，需自行安装 `kmod-nft-tproxy`（不再随本包自动安装）。
 
 ## 兼容性
 

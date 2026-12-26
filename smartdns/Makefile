@@ -7,18 +7,18 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=smartdns
-PKG_VERSION:=48.5.14
+PKG_VERSION:=48.5.16
 PKG_RELEASE:=1
 
 ifeq ($(ARCH),aarch64)
   PKG_ARCH:=aarch64
-  PKG_HASH:=786518e0aede09175086aea05723de96f8f86586bbd4089a9ffa379cc357081f
+  PKG_HASH:=928bc32c71f971e682e281c73b27590e0408052c35afd150f6dc9f91f2da7a5f
 else ifeq ($(ARCH),x86_64)
   PKG_ARCH:=x86_64
-  PKG_HASH:=053b6717be2a78b52eb67530a2d51cd3b096a05af9d2dbc74e429f37a07d78ce
+  PKG_HASH:=b801a6f97730a2785b9a272095699382311f9048b9395f0c59c04fdb23d4c56c
 else ifeq ($(ARCH),arm)
   PKG_ARCH:=armv7
-  PKG_HASH:=fc150ee3d223fccf05b87250f4375dd1bb9349adf9d816dfcf760384085857d6
+  PKG_HASH:=d1f11f997e75ff48a5a7d66bd6253d48fc4034b9c08e20a4d6ea431fd3aeff40
 # Keep PKG_HASH defined for every arch so the package checker stays happy.
 # PKG_SOURCE is assembled below from PKG_ARCH, so the fallback must set a
 # bogus arch name instead of a bogus PKG_SOURCE (which would be overwritten
